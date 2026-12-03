@@ -84,15 +84,17 @@
   // D1 product ID inherited from the application; admin readback is required to confirm registration.
   const APPFORGE_PRODUCT_ID='MADACOMMERCE';
   const CLOUD_DB='gestion-commerce-cloud-v1';
-  let cloudToken='', cloudProof='', cloudInstall='', cloudRevision=0, cloudApplying=false, workerConfig=null; let lastPersistedState=structuredClone(db);
   const defaultActivities=['Ventes Facebook','Ventes directes','Services','Autres'];
   const defaultChannels=['Facebook','Messenger','WhatsApp','Téléphone','Vente directe'];
   const seed={cashOpening:0,products:[],transactions:[],settings:{activities:defaultActivities,channels:defaultChannels,activityMode:'physical',company:'Mon commerce',theme:'light',font:'sans',language:'fr',pinHash:''}};
-  let db=load(); db.contacts=Array.isArray(db.contacts)?db.contacts:[]; db.settings={...seed.settings,...(db.settings||{})}; let activities=db.settings.activities||defaultActivities, channels=db.settings.channels||defaultChannels; let currentView='dashboard'; let period='today'; let customStart='',customEnd=''; let mode='sale'; let toastTimer;
+  // Clone JSON-compatible application state without structuredClone (older Android WebView support).
+  const cloneState=value=>JSON.parse(JSON.stringify(value));
+  let db=load(); db.contacts=Array.isArray(db.contacts)?db.contacts:[]; db.settings={...seed.settings,...(db.settings||{})}; let activities=db.settings.activities||defaultActivities, channels=db.settings.channels||defaultChannels;
+  let cloudToken='', cloudProof='', cloudInstall='', cloudRevision=0, cloudApplying=false, workerConfig=null; let lastPersistedState=cloneState(db); let currentView='dashboard'; let period='today'; let customStart='',customEnd=''; let mode='sale'; let toastTimer;
   const textOrigins=new WeakMap();
   const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
-  function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.products)&&Array.isArray(v.transactions)){v.settings=v.settings||{};return v}return structuredClone(seed)}catch{return structuredClone(seed)}}
-  function persist(){const before=lastPersistedState;try{localStorage.setItem(KEY,JSON.stringify(db));lastPersistedState=structuredClone(db);$('.sidebar-bottom .local-pill').innerHTML='<span class="dot"></span> Données enregistrées ici'}catch{notify('Enregistrement local impossible : espace navigateur saturé. Exportez immédiatement une sauvegarde.');return}if(!cloudApplying&&cloudProof){try{queueCloudDiff(before,db)}catch{cloudWrite('cloudNeedsFullScan',true).catch(()=>{});notify('Données locales enregistrées ; file Cloud à reconstruire à la prochaine synchronisation.')}}}
+  function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.products)&&Array.isArray(v.transactions)){v.settings=v.settings||{};return v}return cloneState(seed)}catch{return cloneState(seed)}}
+  function persist(){const before=lastPersistedState;try{localStorage.setItem(KEY,JSON.stringify(db));lastPersistedState=cloneState(db);$('.sidebar-bottom .local-pill').innerHTML='<span class="dot"></span> Données enregistrées ici'}catch{notify('Enregistrement local impossible : espace navigateur saturé. Exportez immédiatement une sauvegarde.');return}if(!cloudApplying&&cloudProof){try{queueCloudDiff(before,db)}catch{cloudWrite('cloudNeedsFullScan',true).catch(()=>{});notify('Données locales enregistrées ; file Cloud à reconstruire à la prochaine synchronisation.')}}}
   function money(n){return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}).format(Number(n)||0)+' Ar'}
   function dateISO(d=new Date()){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
   function prettyDate(s){if(!s)return '—';return new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'short'}).format(new Date(s+'T12:00:00'))}
