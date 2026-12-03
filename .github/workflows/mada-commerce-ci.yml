@@ -116,7 +116,7 @@ jobs:
           path: package/*
           if-no-files-found: error
   android-release:
-    if: github.event_name != 'pull_request'
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
