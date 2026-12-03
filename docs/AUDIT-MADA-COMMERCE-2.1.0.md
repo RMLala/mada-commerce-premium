@@ -32,3 +32,14 @@ Date : 3 décembre 2026. Dépôt : RMLala/mada-commerce-premium. Branche : work/
 | Biométrie | Non implémentée |
 | APK Debug | À construire par CI dédiée |
 | APK Release signées | En attente secrets et workflow |
+
+
+## Audit complémentaire — contrôle de livraison
+- La CI du commit `96cb107f909be9e2134b0fe6d15ae1a400cad015` a terminé avec succès : tests Node, audit statique, compilation Debug API23/API29, compilation Release API23/API29 et création d'archives.
+- Limite détectée dans le workflow initial : l'archive `delivery-package` ne dépendait que des builds Debug et n'intégrait pas les APK Release, même si celles-ci existaient comme artefacts séparés. Correction demandée dans la branche : dépendance au job Release + inclusion des deux APK Release dans l'archive finale.
+- Correction de cloisonnement local : nouvelle clé `mada-commerce-premium-v1`, migration non destructive depuis `gestion-commerce-mixte-v1` et nom de fichier de sauvegarde Mada Commerce.
+- La CI actuelle est principalement statique ; elle ne valide pas les parcours de vente, les calculs, l'import/restauration sur appareil, les permissions Android en exécution, le PIN sur appareil, le cloud réel ou l'intégration Meta.
+- D1 : état non confirmé par une réponse d'administration D1 exploitable dans cet audit. Aucune activation/synchronisation réelle n'est déclarée validée.
+- Meta officiel : non implémenté. Le guide est fourni, le mode manuel demeure le seul mode confirmé.
+- Biométrie : non implémentée.
+- Essai sur appareil Android physique : non réalisé ; APK générées par CI ne vaut pas validation d'installation et d'usage réel.
