@@ -110,11 +110,10 @@ jobs:
           cp work/api29/app-api29-debug.apk package/Mada-Commerce-Premium-2.1.0-Debug-API29.apk
           cp gestion_commerce_standalone.html package/Mada-Commerce-Premium-2.1.0.html
           (cd package && sha256sum * > SHA256SUMS-DELIVERY.txt)
-          (cd package && zip -qr ../dist/Mada-Commerce-Premium-2.1.0-Delivery.zip .)
       - uses: actions/upload-artifact@v4
         with:
           name: mada-commerce-delivery-2.1.0
-          path: dist/Mada-Commerce-Premium-2.1.0-Delivery.zip
+          path: package/*
           if-no-files-found: error
   android-release:
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
