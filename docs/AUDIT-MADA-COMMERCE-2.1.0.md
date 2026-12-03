@@ -1,0 +1,34 @@
+# Audit Mada Commerce Premium 2.1.0
+Date : 3 décembre 2026. Dépôt : RMLala/mada-commerce-premium. Branche : work/mada-commerce-premium-2.1.0.
+
+## Réalisé
+- Reprise HTML autonome + asset Android depuis la branche Mada Commerce 1.2.0.
+- Branding, canaux sociaux, Product ID MADACOMMERCE.
+- Nouveaux PIN à 4 chiffres ; anciens PIN conservés au déverrouillage.
+- À propos & Support : version, AppForge Studio, Made in Madagascar, support, statut licence/Cloud, synchro, sauvegarde, diagnostic.
+- Guide Meta intégré ; fonctions API non simulées.
+- Wrapper Android charge file:///android_asset/index.html.
+- Permission Internet, navigation HTTPS externe et chiffrement AES-GCM licenseProof/installationId via Android Keystore.
+- Tests de contrat et syntaxe ajoutés à la CI.
+
+## Non validé / bloqué
+- Produit D1 MADACOMMERCE à confirmer actif ; vérification précédente : produit absent ou désactivé.
+- Activation, renouvellement, révocation et sync multi-appareils non testés faute de licence de test.
+- OAuth Meta, Graph API, publication, Messenger, Webhooks, insights, CRM prospects avancé et suivi publicitaire non implémentés.
+- Biométrie Android et tests UI réels non exécutés.
+- APK Release signées API23/API29 non confirmées ; secrets requis.
+- PR #6 de l'ancien dépôt : CI Debug et audit signalés réussis, mais cela ne prouve pas la CI du dépôt dédié.
+
+| Domaine | Statut |
+|---|---|
+| HTML autonome | Repris/adapté, CI à confirmer |
+| Catalogue physique/service/mixte | Présent |
+| Ventes et stock | Présents |
+| Facebook manuel | Présent |
+| Meta API | Non implémentée |
+| Worker/D1 | Client configuré, produit non confirmé |
+| Android WebView | Corrigé, CI à confirmer |
+| Android Keystore | Ajouté, runtime à tester |
+| Biométrie | Non implémentée |
+| APK Debug | À construire par CI dédiée |
+| APK Release signées | En attente secrets et workflow |
