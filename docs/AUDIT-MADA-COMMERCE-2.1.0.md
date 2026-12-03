@@ -43,3 +43,5 @@ Date : 3 décembre 2026. Dépôt : RMLala/mada-commerce-premium. Branche : work/
 - Meta officiel : non implémenté. Le guide est fourni, le mode manuel demeure le seul mode confirmé.
 - Biométrie : non implémentée.
 - Essai sur appareil Android physique : non réalisé ; APK générées par CI ne vaut pas validation d'installation et d'usage réel.
+
+- Contrôle après correction : le HTML standalone et `app/src/main/assets/index.html` sont maintenant identiques octet pour octet (SHA de blob `cd38499bb408d062a77ca746cf56b9aa8b4d6360`). La sauvegarde exportée porte désormais le préfixe `sauvegarde-mada-commerce-`.
