@@ -12,12 +12,14 @@ test('standalone HTML and Android WebView asset stay identical', () => {
 });
 
 test('application state is initialized before it is cloned', () => {
-  const script = [...standalone.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script\\s*>/gi)]
-    .map(match => match[1]).join('\\n');
+  const start = standalone.indexOf('<script>');
+  const end = standalone.indexOf('</script>', start);
+  assert.ok(start >= 0 && end > start, 'main application script must exist');
+  const script = standalone.slice(start + 8, end);
   const dbInit = script.indexOf('let db=load()');
   const snapshotInit = script.indexOf('lastPersistedState=cloneState(db)');
   assert.ok(dbInit >= 0 && snapshotInit > dbInit, 'db must exist before lastPersistedState reads it');
   assert.ok(script.indexOf('const cloneState=') < dbInit, 'clone helper must exist before load()');
   assert.ok(!script.includes('structuredClone('), 'avoid structuredClone on legacy Android WebView');
-  assert.match(script, /function newId\\(\\)/, 'UUID fallback must be available for legacy WebView');
+  assert.ok(script.includes('function newId()'), 'UUID fallback must be available for legacy WebView');
 });
