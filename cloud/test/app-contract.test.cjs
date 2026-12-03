@@ -12,3 +12,5 @@ test('Android WebView and Keystore source',()=>{const j=fs.readFileSync(path.joi
 test('no PWA or obvious embedded signing credentials',()=>{const m=fs.readFileSync(path.join(root,'app/src/main/AndroidManifest.xml'),'utf8');assert.match(m,/android:usesCleartextTraffic="false"/);assert.doesNotMatch(html,/ghp_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{25,}/)});
 
 test('Mada Commerce uses an isolated storage key and preserves legacy local data',()=>{assert.match(html,/const KEY='mada-commerce-premium-v1'/);assert.match(html,/const LEGACY_KEY='gestion-commerce-mixte-v1'/);assert.match(html,/localStorage\.setItem\(KEY,raw\)/);assert.match(html,/sauvegarde-mada-commerce-/)});
+
+test('product sharing action is available in the standalone and Android bridge',()=>{assert.match(html,/data-share-product/);assert.match(html,/async function shareProduct\(/);assert.match(html,/navigator\.share/);const j=fs.readFileSync(path.join(root,'app/src/main/java/mg/rmlala/gestioncommerce/MainActivity.java'),'utf8');assert.match(j,/@JavascriptInterface public boolean shareText\(String text\)/)});
