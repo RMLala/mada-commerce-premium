@@ -9,4 +9,10 @@ Product ID : MADACOMMERCE (nom demandé MadaCommerce, normalisé en majuscules).
 
 Meta : mode manuel disponible sans compte développeur. Guide intégré ; OAuth, publication automatique, Messenger, Webhooks et insights ne sont pas implémentés dans cette version.
 
-Livrables : HTML autonome, APK Debug API23/API29 et APK Release signées API23/API29. PWA exclue. Tests : node --test cloud/test/*.test.cjs. Release signée sous réserve des secrets GitHub Actions.
+Livrables : HTML autonome, APK Debug API23/API29 et APK Release signées API23/API29. PWA exclue. Tests : node --test cloud/test/*.test.cjs. Les APK Release API23/API29 sont produites et signées par CI si les secrets GitHub Actions sont présents.
+
+
+## Limites fonctionnelles à connaître
+- Le mode Facebook/Messenger/WhatsApp est une préparation et un partage manuels depuis l'appareil ; aucune publication automatique ni lecture Messenger n'est active.
+- La biométrie Android n'est pas disponible dans cette version ; le PIN local ne constitue pas une authentification serveur.
+- Le cloud dépend d'une licence valide et de l'enregistrement actif du produit MADACOMMERCE dans D1.
