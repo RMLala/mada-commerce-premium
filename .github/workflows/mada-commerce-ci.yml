@@ -82,6 +82,40 @@ jobs:
           name: mada-commerce-debug-api29
           path: app/build/outputs/apk/api29/debug/*.apk
           if-no-files-found: error
+  delivery-package:
+    needs: [source-archive, android-debug]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mada-commerce-source-2.1.0
+          path: work/source
+      - uses: actions/download-artifact@v4
+        with:
+          name: mada-commerce-debug-api23
+          path: work/api23
+      - uses: actions/download-artifact@v4
+        with:
+          name: mada-commerce-debug-api29
+          path: work/api29
+      - name: Assemble complete delivery archive
+        run: |
+          set -euo pipefail
+          mkdir -p package dist
+          cp work/source/Mada-Commerce-Premium-2.1.0-Source.zip package/
+          cp work/source/BUILD-MANIFEST.md package/
+          cp work/source/SHA256SUMS.txt package/SHA256-SOURCE.txt
+          cp work/api23/app-api23-debug.apk package/Mada-Commerce-Premium-2.1.0-Debug-API23.apk
+          cp work/api29/app-api29-debug.apk package/Mada-Commerce-Premium-2.1.0-Debug-API29.apk
+          cp gestion_commerce_standalone.html package/Mada-Commerce-Premium-2.1.0.html
+          (cd package && sha256sum * > SHA256SUMS-DELIVERY.txt)
+          (cd package && zip -qr ../dist/Mada-Commerce-Premium-2.1.0-Delivery.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mada-commerce-delivery-2.1.0
+          path: dist/Mada-Commerce-Premium-2.1.0-Delivery.zip
+          if-no-files-found: error
   android-release:
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
