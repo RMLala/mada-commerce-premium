@@ -31,7 +31,7 @@ jobs:
           - Source: RMLala/mada-commerce-premium
           - Branch: work/mada-commerce-premium-2.1.0
           - Version: 2.2.0
-          - Includes: standalone HTML, Android project, CI, AppForge V3 standard, tests, project documentation and signed Release APKs for API 23/API 29
+          - Includes: standalone HTML, Android project, Windows portable executable, CI, AppForge V3 standard, tests, project documentation and signed Release APKs for API 23/API 29
           - Excludes: signing keys, credentials, .env files, generated APK/AAB files and build caches
           - PWA: excluded
           - Meta OAuth/API: not implemented in this version
@@ -82,8 +82,24 @@ jobs:
           name: mada-commerce-debug-api29
           path: app/build/outputs/apk/api29/debug/*.apk
           if-no-files-found: error
+  windows-portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build Windows portable executable
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist:windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mada-commerce-windows-portable
+          path: dist/*.exe
+          if-no-files-found: error
   delivery-package:
-    needs: [source-archive, android-debug, android-release]
+    needs: [source-archive, android-debug, android-release, windows-portable]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -107,6 +123,10 @@ jobs:
         with:
           name: mada-commerce-release-api29
           path: work/release-api29
+      - uses: actions/download-artifact@v4
+        with:
+          name: mada-commerce-windows-portable
+          path: work/windows
       - name: Assemble complete delivery archive
         run: |
           set -euo pipefail
@@ -118,15 +138,20 @@ jobs:
           cp work/api29/app-api29-debug.apk package/Mada-Commerce-Premium-2.2.0-Debug-API29.apk
           cp work/release-api23/app-api23-release.apk package/Mada-Commerce-Premium-2.2.0-Release-API23.apk
           cp work/release-api29/app-api29-release.apk package/Mada-Commerce-Premium-2.2.0-Release-API29.apk
+          cp work/windows/Mada-Commerce-Premium-2.2.0-Windows-Portable.exe package/
           cp gestion_commerce_standalone.html package/Mada-Commerce-Premium-2.2.0.html
           (cd package && sha256sum * > SHA256SUMS-DELIVERY.txt)
+          mkdir -p dist
+          zip -j dist/Mada-Commerce-Premium-2.2.0-Complete-Delivery.zip package/*
       - uses: actions/upload-artifact@v4
         with:
           name: mada-commerce-delivery-2.2.0
-          path: package/*
+          path: |
+            package/*
+            dist/Mada-Commerce-Premium-2.2.0-Complete-Delivery.zip
           if-no-files-found: error
   android-release:
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/mada-commerce-premium-2.3.0' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
