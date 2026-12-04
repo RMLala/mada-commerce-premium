@@ -72,3 +72,10 @@ Date : 3 décembre 2026. Dépôt : RMLala/mada-commerce-premium. Branche : work/
 - Le verrouillage PIN/biométrique est local et ne remplace pas une authentification serveur ; les données commerciales locales ne sont pas chiffrées au repos.
 - OAuth Meta, publication automatique, Messenger, Webhooks, insights et CRM Meta restent hors périmètre implémenté.
 - La CI et les APK signées doivent être confirmées sur le nouveau commit ; aucun test physique Android n’est revendiqué.
+
+
+## Clarification demandée — intégration sociale
+- Suppression des liens et textes présentant une intégration Meta officielle.
+- L’application conserve uniquement le partage manuel du texte de fiche via la feuille de partage Android/navigateur.
+- Aucun SDK/API Meta, OAuth, publication automatique, accès Messenger, webhook ou collecte de données sociales n’est utilisé.
+- Facebook/Messenger/WhatsApp restent des destinations que l’utilisateur choisit lui-même dans le menu de partage de son appareil.
