@@ -1,10 +1,10 @@
 package mg.rmlala.gestioncommerce;
-import android.app.Activity;import android.content.Intent;import android.net.Uri;import android.os.Build;import android.os.Bundle;
+import androidx.fragment.app.FragmentActivity;import android.content.Intent;import android.net.Uri;import android.os.Build;import android.os.Bundle;
 import android.webkit.JavascriptInterface;import android.webkit.WebChromeClient;import android.webkit.WebResourceRequest;import android.webkit.WebSettings;import android.webkit.WebView;import android.webkit.WebViewClient;
 import androidx.biometric.BiometricManager;import androidx.biometric.BiometricPrompt;import androidx.core.content.ContextCompat;import java.util.concurrent.Executor;
 import android.security.keystore.KeyGenParameterSpec;import android.security.keystore.KeyProperties;import android.util.Base64;
 import java.nio.charset.StandardCharsets;import java.security.KeyStore;import javax.crypto.Cipher;import javax.crypto.KeyGenerator;import javax.crypto.SecretKey;import javax.crypto.spec.GCMParameterSpec;
-public class MainActivity extends Activity{
+public class MainActivity extends FragmentActivity{
  private static final String KEY_ALIAS="mada_commerce_secure_store_v1",PREFS="mada_commerce_secure_store";private WebView webView;
  @Override protected void onCreate(Bundle state){super.onCreate(state);webView=new WebView(this);WebSettings s=webView.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.O)s.setSafeBrowsingEnabled(true);webView.addJavascriptInterface(new SecureStoreBridge(),"AppSecureStore");webView.setWebChromeClient(new WebChromeClient());webView.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return routeUrl(r.getUrl());}@Override public boolean shouldOverrideUrlLoading(WebView v,String u){return routeUrl(Uri.parse(u));}});setContentView(webView);webView.loadUrl("file:///android_asset/index.html");}
  private boolean routeUrl(Uri u){if(u.toString().startsWith("file:///android_asset/"))return false;if("https".equalsIgnoreCase(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}return true;}
