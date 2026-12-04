@@ -52,3 +52,11 @@ Le Worker central est https://appforge-license-api.lalainaadclick.workers.dev, a
 
 ## 10. Aide
 Dans Réglages → À propos & Support : consulter le statut de licence, Cloud et dernière synchronisation ; copier le diagnostic ; accéder à la politique de confidentialité et aux conditions d’utilisation. Support : lalainaadclick@gmail.com.
+
+
+## Utiliser l'application Windows portable
+1. Téléchargez `Mada-Commerce-Premium-2.2.0-Windows-Portable.exe` depuis le package officiel.
+2. Lancez le fichier sous Windows 10/11 64 bits ; il n'y a pas d'installation à effectuer.
+3. Si Windows SmartScreen signale que l'éditeur est inconnu, vérifiez impérativement la provenance et la somme SHA-256 du package avant toute exécution. L'exécutable n'est pas signé par un certificat Windows.
+4. Les données restent dans le profil Windows de l'utilisateur courant. Utilisez régulièrement Réglages → Exporter pour conserver une sauvegarde JSON ; le fichier d'export peut être chiffré.
+5. Le partage manuel peut copier le texte de la fiche ; les liens web s'ouvrent dans le navigateur par défaut.
