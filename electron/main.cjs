@@ -1,7 +1,9 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('node:path');
+const { pathToFileURL, fileURLToPath } = require('node:url');
 
 const htmlPath = path.resolve(__dirname, '..', 'gestion_commerce_standalone.html');
+const htmlUrl = pathToFileURL(htmlPath).href;
 let mainWindow;
 
 function openExternalSafely(rawUrl) {
@@ -10,6 +12,16 @@ function openExternalSafely(rawUrl) {
     if (url.protocol === 'https:') shell.openExternal(url.href);
   } catch (_) {
     // Invalid or unsupported external URL: ignore safely.
+  }
+}
+
+function isAppDocument(rawUrl) {
+  try {
+    const candidate = new URL(rawUrl);
+    return candidate.protocol === 'file:' &&
+      path.resolve(fileURLToPath(candidate)) === htmlPath;
+  } catch (_) {
+    return false;
   }
 }
 
@@ -38,14 +50,14 @@ function createWindow() {
   });
 
   mainWindow.webContents.on('will-navigate', (event, target) => {
-    if (target === 'file://' + htmlPath.replace(/\\/g, '/')) return;
+    if (isAppDocument(target)) return;
     event.preventDefault();
     openExternalSafely(target);
   });
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.on('closed', () => { mainWindow = null; });
-  mainWindow.loadFile(htmlPath);
+  mainWindow.loadURL(htmlUrl);
 }
 
 app.whenReady().then(() => {
