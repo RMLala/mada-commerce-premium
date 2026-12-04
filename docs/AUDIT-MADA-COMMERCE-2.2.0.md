@@ -1,5 +1,5 @@
 # Audit Mada Commerce Premium 2.2.0
-Date : 3 décembre 2026. Dépôt : RMLala/mada-commerce-premium. Branche : work/mada-commerce-premium-2.2.0.
+Date : 3 décembre 2026. Dépôt : RMLala/mada-commerce-premium. Branche : work/mada-commerce-premium-2.1.0.
 
 ## Réalisé
 - Reprise HTML autonome + asset Android depuis la branche Mada Commerce 1.2.0.
