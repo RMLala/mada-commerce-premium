@@ -30,8 +30,8 @@
 ## 5. Statistiques
 Choisir Aujourd’hui, 7 jours, Ce mois ou une période personnalisée. Les statistiques proviennent des opérations enregistrées ; elles ne constituent pas une comptabilité certifiée.
 
-## 6. Partage Facebook / Meta
-Le partage manuel prépare le texte d’une fiche et ouvre le partage natif Android ou Web Share/copie dans le navigateur. L’utilisateur choisit ensuite Facebook, Messenger ou une autre application et ajoute ses photos. Cette version ne fournit pas OAuth Meta, publication automatique, lecture Messenger, Webhooks ou insights. Ne jamais saisir un mot de passe Facebook dans Mada Commerce.
+## 6. Partage manuel sur les réseaux sociaux
+Le partage prépare le texte d’une fiche et ouvre le menu natif Android ou Web Share/copie dans le navigateur. L’utilisateur choisit ensuite Facebook, Messenger, WhatsApp ou une autre application et ajoute ses photos. Aucun compte social n’est connecté à Mada Commerce. L’application n’utilise aucune API Meta, ne publie pas automatiquement, ne lit pas les messages et ne collecte pas les données des comptes sociaux. Ne saisissez jamais de mot de passe Facebook dans Mada Commerce.
 
 ## 7. Sauvegardes et restauration
 - Dans Réglages, activer **Chiffrer la sauvegarde** pour protéger l’export avec AES-256-GCM et PBKDF2-SHA256.
