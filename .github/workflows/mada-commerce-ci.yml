@@ -72,6 +72,18 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle --no-daemon :app:assembleApi23Debug :app:assembleApi29Debug
+      - name: Verify Debug APK signatures and minimum SDKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          for spec in "api23:23" "api29:29"; do
+            flavor="${spec%%:*}"; min="${spec##*:}"
+            apk="app/build/outputs/apk/${flavor}/debug/app-${flavor}-debug.apk"
+            test -s "$apk"
+            "$BT/apksigner" verify --verbose "$apk"
+            "$BT/aapt" dump badging "$apk" | grep -q "sdkVersion:'${min}'"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: mada-commerce-debug-api23
@@ -99,7 +111,7 @@ jobs:
           path: dist/*.exe
           if-no-files-found: error
   delivery-package:
-    needs: [source-archive, android-debug, android-release, windows-portable]
+    needs: [tests, appforge-audit, source-archive, android-debug, android-release, windows-portable]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -173,6 +185,18 @@ jobs:
             if [ -z "${!key}" ]; then echo "::error::Required signing secret missing: $key"; exit 1; fi
           done
       - run: gradle --no-daemon :app:assembleApi23Release :app:assembleApi29Release
+      - name: Verify signed Release APKs and minimum SDKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          for spec in "api23:23" "api29:29"; do
+            flavor="${spec%%:*}"; min="${spec##*:}"
+            apk="app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk"
+            test -s "$apk"
+            "$BT/apksigner" verify --verbose --print-certs "$apk"
+            "$BT/aapt" dump badging "$apk" | grep -q "sdkVersion:'${min}'"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: mada-commerce-release-api23
