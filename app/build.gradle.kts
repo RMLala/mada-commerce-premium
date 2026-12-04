@@ -1,12 +1,12 @@
 import java.util.Base64
 plugins { id("com.android.application") }
-dependencies { implementation("androidx.webkit:webkit:1.12.1") }
+dependencies { implementation("androidx.webkit:webkit:1.12.1"); implementation("androidx.biometric:biometric:1.1.0") }
 android {
  namespace="mg.rmlala.gestioncommerce"; compileSdk=35
  defaultConfig {
   applicationId="mg.rmlala.gestioncommerce"; minSdk=23; targetSdk=34
   versionCode=providers.gradleProperty("releaseVersionCode").orNull?.toIntOrNull()?:3
-  versionName=providers.gradleProperty("appVersionName").orNull?:"2.1.0"
+  versionName=providers.gradleProperty("appVersionName").orNull?:"2.2.0"
  }
  flavorDimensions+="compatibility"
  productFlavors {
