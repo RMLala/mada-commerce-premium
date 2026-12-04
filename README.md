@@ -26,6 +26,6 @@ Livrables : HTML autonome, APK Debug API23/API29, APK Release signées API23/API
 
 ## Application Windows portable
 - Lancer `Mada-Commerce-Premium-2.2.0-Windows-Portable.exe` sous Windows 10/11 64 bits. Aucun assistant d'installation n'est nécessaire.
-- Les données restent locales dans le profil utilisateur Windows via le stockage persistant du navigateur embarqué. Exporter régulièrement une sauvegarde depuis Réglages.
+- Les données restent locales dans le profil utilisateur Windows via le stockage persistant du navigateur embarqué, avec une origine applicative stable pour éviter de perdre le stockage lors du déplacement de l’exécutable portable. Exporter régulièrement une sauvegarde depuis Réglages.
 - L'exécutable est autonome mais non signé par un certificat de signature de code ; Windows SmartScreen peut afficher un avertissement au premier lancement. Ne lancer que la version obtenue depuis le package officiel vérifié.
 - L'application Electron désactive l'accès Node.js dans la page, isole le contexte et n'autorise que les liens externes HTTPS dans le navigateur par défaut.
