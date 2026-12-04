@@ -29,7 +29,7 @@ jobs:
           cat > dist/BUILD-MANIFEST.md <<'EOF'
           # Mada Commerce Premium 2.2.0 — source manifest
           - Source: RMLala/mada-commerce-premium
-          - Branch: work/mada-commerce-premium-2.2.0
+          - Branch: work/mada-commerce-premium-2.1.0
           - Version: 2.2.0
           - Includes: standalone HTML, Android project, CI, AppForge V3 standard, tests, project documentation and signed Release APKs for API 23/API 29
           - Excludes: signing keys, credentials, .env files, generated APK/AAB files and build caches
