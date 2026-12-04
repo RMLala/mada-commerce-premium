@@ -34,7 +34,7 @@ jobs:
           - Source: RMLala/mada-commerce-premium
           - Branch: work/mada-commerce-premium-2.1.0
           - Version: 2.2.0
-          - Includes: standalone HTML, Android project, Windows portable executable, CI, AppForge V3 standard, tests, project documentation and signed Release APKs for API 23/API 29
+          - Includes: standalone HTML, Android project, Windows portable build configuration, CI, AppForge V3 standard, tests, project documentation and signed Release APKs for API 23/API 29
           - Excludes: signing keys, credentials, .env files, generated APK/AAB files and build caches
           - PWA: excluded
           - Meta OAuth/API: not implemented in this version
