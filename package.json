@@ -8,8 +8,8 @@
     "dist:windows": "electron-builder --win portable --x64"
   },
   "devDependencies": {
-    "electron": "39.2.7",
-    "electron-builder": "26.0.12"
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "mg.rmlala.madacommerce",
@@ -28,7 +28,9 @@
       "target": [
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "artifactName": "Mada-Commerce-Premium-${version}-Windows-Portable.${ext}"
