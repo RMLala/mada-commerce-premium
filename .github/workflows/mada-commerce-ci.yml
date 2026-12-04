@@ -24,13 +24,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r dist/Mada-Commerce-Premium-2.1.0-Source.zip . -x ".git/*" "*/.git/*" "*/build/*" ".gradle/*" "local.properties" ".env*" "*.jks" "*.keystore" "*.apk" "*.aab" "dist/*"
-          sha256sum dist/Mada-Commerce-Premium-2.1.0-Source.zip > dist/SHA256SUMS.txt
+          zip -r dist/Mada-Commerce-Premium-2.2.0-Source.zip . -x ".git/*" "*/.git/*" "*/build/*" ".gradle/*" "local.properties" ".env*" "*.jks" "*.keystore" "*.apk" "*.aab" "dist/*"
+          sha256sum dist/Mada-Commerce-Premium-2.2.0-Source.zip > dist/SHA256SUMS.txt
           cat > dist/BUILD-MANIFEST.md <<'EOF'
-          # Mada Commerce Premium 2.1.0 — source manifest
+          # Mada Commerce Premium 2.2.0 — source manifest
           - Source: RMLala/mada-commerce-premium
-          - Branch: work/mada-commerce-premium-2.1.0
-          - Version: 2.1.0
+          - Branch: work/mada-commerce-premium-2.2.0
+          - Version: 2.2.0
           - Includes: standalone HTML, Android project, CI, AppForge V3 standard, tests, project documentation and signed Release APKs for API 23/API 29
           - Excludes: signing keys, credentials, .env files, generated APK/AAB files and build caches
           - PWA: excluded
@@ -39,7 +39,7 @@ jobs:
           EOF
       - uses: actions/upload-artifact@v4
         with:
-          name: mada-commerce-source-2.1.0
+          name: mada-commerce-source-2.2.0
           path: dist/*
           if-no-files-found: error
   appforge-audit:
@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: mada-commerce-source-2.1.0
+          name: mada-commerce-source-2.2.0
           path: work/source
       - uses: actions/download-artifact@v4
         with:
@@ -111,18 +111,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p package dist
-          cp work/source/Mada-Commerce-Premium-2.1.0-Source.zip package/
+          cp work/source/Mada-Commerce-Premium-2.2.0-Source.zip package/
           cp work/source/BUILD-MANIFEST.md package/
           cp work/source/SHA256SUMS.txt package/SHA256-SOURCE.txt
-          cp work/api23/app-api23-debug.apk package/Mada-Commerce-Premium-2.1.0-Debug-API23.apk
-          cp work/api29/app-api29-debug.apk package/Mada-Commerce-Premium-2.1.0-Debug-API29.apk
-          cp work/release-api23/app-api23-release.apk package/Mada-Commerce-Premium-2.1.0-Release-API23.apk
-          cp work/release-api29/app-api29-release.apk package/Mada-Commerce-Premium-2.1.0-Release-API29.apk
-          cp gestion_commerce_standalone.html package/Mada-Commerce-Premium-2.1.0.html
+          cp work/api23/app-api23-debug.apk package/Mada-Commerce-Premium-2.2.0-Debug-API23.apk
+          cp work/api29/app-api29-debug.apk package/Mada-Commerce-Premium-2.2.0-Debug-API29.apk
+          cp work/release-api23/app-api23-release.apk package/Mada-Commerce-Premium-2.2.0-Release-API23.apk
+          cp work/release-api29/app-api29-release.apk package/Mada-Commerce-Premium-2.2.0-Release-API29.apk
+          cp gestion_commerce_standalone.html package/Mada-Commerce-Premium-2.2.0.html
           (cd package && sha256sum * > SHA256SUMS-DELIVERY.txt)
       - uses: actions/upload-artifact@v4
         with:
-          name: mada-commerce-delivery-2.1.0
+          name: mada-commerce-delivery-2.2.0
           path: package/*
           if-no-files-found: error
   android-release:
