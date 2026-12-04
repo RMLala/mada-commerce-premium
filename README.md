@@ -7,7 +7,7 @@ Fonctions présentes : catalogue typé, ventes multi-lignes, stock physique, ach
 Worker : https://appforge-license-api.lalainaadclick.workers.dev  
 Product ID : MADACOMMERCE (nom demandé MadaCommerce, normalisé en majuscules). Le produit doit être créé/activé dans D1 avant toute activation réelle.
 
-Meta : mode manuel disponible sans compte développeur : bouton Partager sur chaque fiche, via le partage natif Android ou la copie du texte de vente. Guide intégré ; OAuth, publication automatique, Messenger, Webhooks et insights ne sont pas implémentés dans cette version.
+Réseaux sociaux : partage manuel uniquement depuis chaque fiche, via le menu natif Android/navigateur ou la copie du texte. Aucun compte social n’est connecté et aucune API Meta, publication automatique, lecture Messenger ou collecte de données sociales n’est utilisée.
 
 Livrables : HTML autonome, APK Debug API23/API29 et APK Release signées API23/API29. PWA exclue. Tests : node --test cloud/test/*.test.cjs. Les APK Release API23/API29 sont produites et signées par CI si les secrets GitHub Actions sont présents.
 
@@ -20,5 +20,5 @@ Livrables : HTML autonome, APK Debug API23/API29 et APK Release signées API23/A
 
 ## Navigation et guide utilisateur
 - Volet latéral ouvrable depuis le bouton hamburger sur mobile, avec barre de navigation inférieure compacte (icônes vectorielles et libellés).
-- Guide utilisateur intégré et détaillé : configuration, catalogue, ventes, trésorerie, sauvegardes, Cloud AppForge et partage Meta manuel.
+- Guide utilisateur intégré et détaillé : configuration, catalogue, ventes, trésorerie, sauvegardes, Cloud AppForge et partage manuel des fiches.
 - Le chiffrement facultatif des sauvegardes protège le fichier exporté ; le mot de passe n’est pas stocké par l’application.
