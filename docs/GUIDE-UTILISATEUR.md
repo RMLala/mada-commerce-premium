@@ -60,3 +60,16 @@ Dans Réglages → À propos & Support : consulter le statut de licence, Cloud e
 3. Si Windows SmartScreen signale que l'éditeur est inconnu, vérifiez impérativement la provenance et la somme SHA-256 du package avant toute exécution. L'exécutable n'est pas signé par un certificat Windows.
 4. Les données restent dans le profil Windows de l'utilisateur courant. Utilisez régulièrement Réglages → Exporter pour conserver une sauvegarde JSON ; le fichier d'export peut être chiffré.
 5. Le partage manuel peut copier le texte de la fiche ; les liens web s'ouvrent dans le navigateur par défaut.
+
+
+## 7. Comptes, rôles et boutiques (2.3.0)
+
+Les options multi-utilisateurs et multi-boutiques sont indépendantes. Le propriétaire initialise l’espace depuis Réglages → Comptes, rôles et boutiques avec une licence payante active. Il peut créer des boutiques, créer les comptes et attribuer les rôles et boutiques autorisées. Les utilisateurs non affectés ne peuvent pas lire les snapshots Cloud d’une autre boutique.
+
+Rôles : propriétaire et administrateur (gestion de l’espace), gérant (opérations), vendeur (ventes et décrément de stock lié), caissier (ventes et mouvements de caisse autorisés), gestionnaire de stock (achats et ajustements de stock). Le Worker contrôle les écritures sur les snapshots ; le client ne doit jamais traiter un rôle affiché comme une autorisation serveur.
+
+Le propriétaire et l’administrateur peuvent sélectionner une boutique et consulter la synthèse consolidée. Les données locales et Cloud sont séparées par boutique. Après une première connexion valide, l’application reste utilisable hors ligne ; les droits serveur sont revérifiés au retour du réseau. Les sessions expirent après 12 heures.
+
+Les fichiers R2 partagés ne sont pas encore isolés par boutique et restent donc bloqués en mode multi-utilisateur/multi-boutique. Utilisez les sauvegardes JSON locales, avec chiffrement facultatif.
+
+**Prérequis de production :** migrations D1 0009_identity_multitenancy.sql et 0010_identity_login_throttle.sql appliquées, Worker déployé et tests de recette réussis. Tant que cette étape n’est pas réalisée, ne pas activer les options multi-utilisateurs ou multi-boutiques.
