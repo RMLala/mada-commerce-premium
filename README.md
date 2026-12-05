@@ -1,31 +1,47 @@
 # Mada Commerce Premium
 
-**Version 2.2.0** — Application de gestion commerciale pour vendeurs Facebook, configurable en produits physiques, services ou catalogue mixte.
+**Version 2.3.0** — Application de gestion commerciale pour vendeurs Facebook, configurable en produits physiques, services ou catalogue mixte.
 
-Fonctions présentes : catalogue typé, ventes multi-lignes, stock physique, achats, trésorerie, contacts, opérations, statistiques, canaux personnalisables, mode local hors ligne, sauvegarde JSON/restauration et licence/cloud AppForge si droits confirmés. Nouveaux PIN à 4 chiffres ; anciens PIN acceptés au déverrouillage. Sur Android, déverrouillage biométrique natif si disponible, avec PIN de secours. Sauvegardes JSON facultativement chiffrées par AES-256-GCM (PBKDF2-SHA256). Android WebView charge l'asset local et chiffre licenseProof/installationId via Android Keystore.
+## Fonctionnalités
+- Catalogue produits/services, ventes multi-lignes, stock, achats, trésorerie, contacts, statistiques et partage social manuel.
+- Fonctionnement local hors ligne, sauvegarde JSON/restauration et licence/cloud AppForge.
+- Comptes individuels facultatifs, rôles contrôlés côté Worker et affectations multi-boutiques facultatives.
+- Stockage local et snapshots Cloud séparés par boutique.
+- Vue consolidée propriétaire/administrateur : ventes, encaissements, créances, stocks et nombre de boutiques.
+- PIN à 4 chiffres et biométrie Android si disponible ; le PIN local ne remplace pas l’authentification serveur.
+- Sauvegardes JSON facultativement chiffrées par AES-256-GCM (PBKDF2-SHA256).
 
+## AppForge
 Worker : https://appforge-license-api.lalainaadclick.workers.dev  
-Product ID : MADACOMMERCE (nom demandé MadaCommerce, normalisé en majuscules). Le produit doit être créé/activé dans D1 avant toute activation réelle.
+Product ID : **MADACOMMERCE**.
 
-Réseaux sociaux : partage manuel uniquement depuis chaque fiche, via le menu natif Android/navigateur ou la copie du texte. Aucun compte social n’est connecté et aucune API Meta, publication automatique, lecture Messenger ou collecte de données sociales n’est utilisée.
+Le mode mono-utilisateur / mono-boutique reste le fonctionnement simple. Les options multi-utilisateurs et multi-boutiques sont indépendantes. La création d’un espace sécurisé exige une licence payante active et un appareil activé.
 
-Livrables : HTML autonome, APK Debug API23/API29, APK Release signées API23/API29 et application Windows x64 portable (.exe Electron, sans installation). PWA exclue. Tests : node --test cloud/test/*.test.cjs. Les APK Release API23/API29 sont produites et signées par CI si les secrets GitHub Actions sont présents.
+### Mise en service identité
+1. Appliquer les migrations D1 0009_identity_multitenancy.sql et 0010_identity_login_throttle.sql après sauvegarde et vérification de la base cible.
+2. Déployer le Worker depuis RMLala/appforg/cloud/license-worker.
+3. Vérifier /health, /v1/config, puis les routes /v1/identity/*.
+4. Initialiser le compte propriétaire depuis Réglages → Comptes, rôles et boutiques.
+5. Tester chaque rôle, chaque boutique, la révocation de session, la synchronisation hors ligne et le contrôle des droits avant activation client.
 
+Les mots de passe utilisateurs sont dérivés avec PBKDF2-HMAC-SHA256 et un sel aléatoire ; les sessions sont opaques, hachées dans D1, révocables et limitées à 12 heures. Les snapshots Cloud sont liés à la boutique et le Worker revérifie la session et l’affectation à chaque accès. Les rôles vendeur, caissier et gestionnaire de stock ont des règles d’écriture distinctes. Les fichiers R2 partagés restent bloqués dans les espaces multi-utilisateurs/multi-boutiques jusqu’à leur isolation par boutique ; les sauvegardes JSON locales restent disponibles.
 
-## Limites fonctionnelles à connaître
-- Le mode Facebook/Messenger/WhatsApp est une préparation et un partage manuels depuis l'appareil ; aucune publication automatique ni lecture Messenger n'est active.
-- Le verrouillage PIN/biométrique est local à l’appareil et ne constitue pas une authentification serveur. Les données métier locales ne sont pas chiffrées au repos.
-- Le cloud dépend d'une licence valide et de l'enregistrement actif du produit MADACOMMERCE dans D1.
+**Important :** le code Worker et ses migrations sont préparés dans une PR séparée. Ils ne sont pas actifs en production tant que la PR n’est pas intégrée, les migrations D1 appliquées et le Worker déployé.
 
+## Réseaux sociaux
+Partage manuel uniquement depuis chaque fiche via le menu natif Android/navigateur ou la copie du texte. Aucun compte social n’est connecté et aucune API Meta, publication automatique, lecture Messenger ou collecte de données sociales n’est utilisée.
 
-## Navigation et guide utilisateur
-- Volet latéral ouvrable depuis le bouton hamburger sur mobile, avec barre de navigation inférieure compacte (icônes vectorielles et libellés).
-- Guide utilisateur intégré et détaillé : configuration, catalogue, ventes, trésorerie, sauvegardes, Cloud AppForge et partage manuel des fiches.
-- Le chiffrement facultatif des sauvegardes protège le fichier exporté ; le mot de passe n’est pas stocké par l’application.
+## Livraison 2.3.0
+- HTML autonome.
+- APK Android Release signé API 23.
+- APK Android Release signé API 29.
+- Archive ZIP de livraison et SHA-256.
+- Aucun APK Debug, PWA ni EXE Windows dans le paquet client.
 
+Les APK Release sont construites par GitHub Actions si les secrets de signature sont présents. Les vérifications portent sur les tests applicatifs, la syntaxe JavaScript, l’identité de l’HTML et de l’asset Android, les signatures APK, versionName et minSdk.
 
-## Application Windows portable
-- Lancer `Mada-Commerce-Premium-2.2.0-Windows-Portable.exe` sous Windows 10/11 64 bits. Aucun assistant d'installation n'est nécessaire.
-- Les données restent locales dans le profil utilisateur Windows via le stockage persistant du navigateur embarqué, avec une origine applicative stable pour éviter de perdre le stockage lors du déplacement de l’exécutable portable. Exporter régulièrement une sauvegarde depuis Réglages.
-- L'exécutable est autonome mais non signé par un certificat de signature de code ; Windows SmartScreen peut afficher un avertissement au premier lancement. Ne lancer que la version obtenue depuis le package officiel vérifié.
-- L'application Electron désactive l'accès Node.js dans la page, isole le contexte et n'autorise que les liens externes HTTPS dans le navigateur par défaut.
+## Limites et sécurité
+- Le PIN et la biométrie sont locaux à l’appareil ; ils ne constituent pas une authentification serveur.
+- Les données métier locales du navigateur ne sont pas chiffrées au repos.
+- Les snapshots D1 ne sont pas chiffrés de bout en bout par le Worker.
+- L’activation multi-utilisateur nécessite le Worker et les migrations D1 réellement déployés.
