@@ -282,7 +282,7 @@
       const me=await workerRequest('/v1/identity/me',{token:identitySessionToken});identityTenant=me.tenant;identityProfile=me.user;identityStores=me.stores||[];
       card.hidden=false;$('#identityCurrentUser').textContent=me.user.displayName+' · '+me.user.role+' · '+me.tenant.displayName;
       $('#identityActiveStore').innerHTML=identityStores.map(x=>'<option value="'+safe(x.storeId)+'" '+(x.storeId===activeStoreId?'selected':'')+'>'+safe(x.name)+'</option>').join('');
-      $('#identityUserStores').innerHTML=identityStores.map(x=>'<option value="'+safe(x.storeId)+'" selected>'+safe(x.name)+'</option>').join('');
+      $('#identityUserStores').innerHTML=identityStores.map(x=>'<option value="'+safe(x.storeId)+'" '+(x.storeId===activeStoreId?'selected':'')+'>'+safe(x.name)+'</option>').join('');
       $('#identityCreateStore').hidden=!me.tenant.multiStoreEnabled||!['owner','administrator'].includes(me.user.role);
       $('#identityCreateUser').disabled=!me.tenant.multiUserEnabled||!['owner','administrator'].includes(me.user.role);
       $('#identityNewRole').disabled=me.user.role!=='owner';
