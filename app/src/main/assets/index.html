@@ -285,6 +285,7 @@
     if(!cloudProof||!cloudInstall){notify('Activez d’abord une licence AppForge valide.');return}
     const tenantName=$('#identityTenantName').value.trim(),username=$('#identityOwnerUsername').value.trim(),displayName=$('#identityOwnerName').value.trim(),password=$('#identityOwnerPassword').value;
     const multiUser=$('#identityEnableUsers').checked,multiStore=$('#identityEnableStores').checked;
+    if(!multiUser&&!multiStore){notify('Le mode mono-utilisateur / mono-boutique est déjà disponible sans initialisation d’équipe. Activez au moins une option pour créer un espace sécurisé.');return}
     if(tenantName.length<2||username.length<3||displayName.length<2||password.length<10){notify('Complétez les champs et utilisez un mot de passe de 10 caractères minimum.');return}
     try{
       const x=await workerRequest('/v1/identity/bootstrap',{method:'POST',body:{productId:APPFORGE_PRODUCT_ID,installationId:cloudInstall,licenseToken:cloudProof,tenantName,username,displayName,password,multiUserEnabled:multiUser,multiStoreEnabled:multiStore}});
