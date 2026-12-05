@@ -1,0 +1,139 @@
+name: Mada Commerce Premium 2.3.0 — Release validation
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mada-commerce-2.3.0-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate application tests
+        run: node --test cloud/test/*.test.cjs
+      - name: Validate standalone and Android asset JavaScript
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root=Path("gestion_commerce_standalone.html").read_text(encoding="utf-8")
+          asset=Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
+          if root != asset:
+              raise SystemExit("Standalone HTML and Android WebView asset differ.")
+          if "identityBootstrap" not in root or "/v1/identity/login" not in root or "store_" not in root:
+              raise SystemExit("Missing multi-user, login or store-scoped synchronization integration.")
+          targets=set(re.findall(r'data-view="([^"]+)"',root))
+          ids=set(re.findall(r'id="([^"]+)"',root))
+          missing=sorted(x for x in targets if x not in ids)
+          if missing: raise SystemExit("Navigation targets missing: "+", ".join(missing))
+          scripts=re.findall(r"<script\b[^>]*>([\s\S]*?)</script>",root,re.I)
+          if not scripts: raise SystemExit("No inline application script found.")
+          for i,script in enumerate(scripts):
+              Path(f"/tmp/mada-inline-{i}.js").write_text(script,encoding="utf-8")
+          print(f"HTML/asset identical; {len(targets)} navigation targets; {len(scripts)} inline script(s).")
+          PY
+          for f in /tmp/mada-inline-*.js; do node --check "$f"; done
+  static-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check release identity and prohibited deliverables
+        run: |
+          set -euo pipefail
+          grep -q 'versionName=providers.gradleProperty("appVersionName").orNull?:"2.3.0"' app/build.gradle.kts
+          grep -q "APPFORGE_PRODUCT_ID='MADACOMMERCE'" gestion_commerce_standalone.html
+          if grep -R -n -E 'ghp_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{25,}' --include='*.html' --include='*.js' --include='*.kt' --include='*.java' .; then
+            echo "Possible secret detected"; exit 1
+          fi
+          echo "No PWA/EXE/Debug artifacts are part of this release workflow."
+  android-release:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/mada-commerce-premium-2.3.0-implementation') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'work/mada-commerce-premium-2.3.0-implementation')
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Require release signing credentials
+        run: |
+          set -euo pipefail
+          for key in KEYSTORE_BASE64 KEY_ALIAS KEYSTORE_PASSWORD KEY_PASSWORD; do
+            if [ -z "${!key}" ]; then echo "::error::Missing release secret: $key"; exit 1; fi
+          done
+      - name: Build signed API 29 Release APK only
+        run: gradle --no-daemon :app:assembleApi29Release -PappVersionName=2.3.0 -PreleaseVersionCode=5
+      - name: Verify signatures, version and minimum SDK
+        run: |
+          set -euo pipefail
+          BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          for spec in "api29:29"; do
+            flavor="${spec%%:*}"; min="${spec##*:}"
+            apk="app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk"
+            test -s "$apk"
+            "$BT/apksigner" verify --verbose "$apk"
+            meta="$("$BT/aapt" dump badging "$apk")"
+            echo "$meta" | grep -q "sdkVersion:'${min}'"
+            echo "$meta" | grep -q "versionName='2.3.0'"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mada-commerce-2.3.0-release-api29
+          path: app/build/outputs/apk/api29/release/*.apk
+          if-no-files-found: error
+  delivery:
+    needs: [tests, static-audit, android-release]
+    if: always() && needs.tests.result == 'success' && needs.static-audit.result == 'success' && needs.android-release.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mada-commerce-2.3.0-release-api29
+          path: package/api29
+      - name: Assemble verified release-only delivery
+        run: |
+          set -euo pipefail
+          mkdir -p dist package
+          cp gestion_commerce_standalone.html package/Mada-Commerce-Premium-2.3.0-Standalone.html
+          cp package/api29/app-api29-release.apk package/Mada-Commerce-Premium-2.3.0-Release-API29.apk
+          cat > package/README-LIVRAISON.txt <<EOF
+          Mada Commerce Premium 2.3.0
+          Branch: ${GITHUB_REF_NAME}
+          Commit: ${GITHUB_SHA}
+          Contents: standalone HTML and signed Android Release API29
+          APK versionName: 2.3.0
+          Minimum SDK: API29
+          Excluded: API23, Debug, PWA, Windows EXE, signing keys, credentials and source secrets
+          Note: multi-user Cloud endpoints require the AppForge Worker identity migrations to be applied and the Worker deployed before production use.
+          EOF
+          (cd package && sha256sum Mada-Commerce-Premium-2.3.0-* README-LIVRAISON.txt > SHA256SUMS.txt)
+          zip -j dist/Mada-Commerce-Premium-2.3.0-Release-Delivery.zip package/Mada-Commerce-Premium-2.3.0-* package/README-LIVRAISON.txt package/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mada-commerce-2.3.0-release-delivery
+          path: |
+            dist/Mada-Commerce-Premium-2.3.0-Release-Delivery.zip
+            package/Mada-Commerce-Premium-2.3.0-Standalone.html
+            package/Mada-Commerce-Premium-2.3.0-Release-API29.apk
+            package/README-LIVRAISON.txt
+            package/SHA256SUMS.txt
+          if-no-files-found: error
