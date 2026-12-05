@@ -1,14 +1,17 @@
 # Mada Commerce Premium
 
-**Version 2.3.0** — Application de gestion commerciale pour vendeurs Facebook, configurable en produits physiques, services ou catalogue mixte.
+**Version 2.4.0** — Application de gestion commerciale pour vendeurs Facebook, configurable en produits physiques, services ou catalogue mixte.
 
 ## Fonctionnalités
 - Catalogue produits/services, ventes multi-lignes, stock, achats, trésorerie, contacts, statistiques et partage social manuel.
-- Fonctionnement local hors ligne, sauvegarde JSON/restauration et licence/cloud AppForge.
+- Fonctionnement local hors ligne, sauvegarde JSON chiffrable, import/export CSV compatible Excel et modèles vierges pour produits, opérations et contacts.
+- Tri par colonne, recherche insensible aux accents et filtres combinables sur les opérations et le stock.
 - Comptes individuels facultatifs, rôles contrôlés côté Worker et affectations multi-boutiques facultatives.
 - Stockage local et snapshots Cloud séparés par boutique.
 - Vue consolidée propriétaire/administrateur : ventes, encaissements, créances, stocks et nombre de boutiques.
 - PIN à 4 chiffres et biométrie Android si disponible ; le PIN local ne remplace pas l’authentification serveur.
+- Nettoyage des données de démonstration sans suppression des opérations réelles.
+- Administration de l’équipe dans Réglages → Comptes, rôles et boutiques : initialisation du propriétaire, puis création des comptes, rôles et affectations.
 - Sauvegardes JSON facultativement chiffrées par AES-256-GCM (PBKDF2-SHA256).
 
 ## AppForge
@@ -31,7 +34,7 @@ Les mots de passe utilisateurs sont dérivés avec PBKDF2-HMAC-SHA256 et un sel 
 ## Réseaux sociaux
 Partage manuel uniquement depuis chaque fiche via le menu natif Android/navigateur ou la copie du texte. Aucun compte social n’est connecté et aucune API Meta, publication automatique, lecture Messenger ou collecte de données sociales n’est utilisée.
 
-## Livraison 2.3.0
+## Livraison 2.4.0
 - HTML autonome.
 - APK Android Release signé API 23.
 - APK Android Release signé API 29.
