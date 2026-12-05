@@ -45,3 +45,8 @@ Les APK Release sont construites par GitHub Actions si les secrets de signature 
 - Les données métier locales du navigateur ne sont pas chiffrées au repos.
 - Les snapshots D1 ne sont pas chiffrés de bout en bout par le Worker.
 - L’activation multi-utilisateur nécessite le Worker et les migrations D1 réellement déployés.
+
+
+## Format de livraison retenu
+
+Les prochaines livraisons officielles contiennent exclusivement le fichier HTML standalone et l’APK Android Release avec minimum SDK API 29. Aucun APK API 23, Debug, PWA ou EXE n’est produit dans le paquet de livraison.
