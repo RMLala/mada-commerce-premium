@@ -39,3 +39,5 @@ test('backup and import labels distinguish full JSON from CSV data exchange',()=
 test('all summary tables receive quick search and key tables have resettable filters',()=>{assert.match(html,/Rechercher dans ce tableau/);for(const id of ['txResetFilters','stockResetFilters','contactResetFilters'])assert.match(html,new RegExp('id="'+id+'"'));});
 
 test('owner setup card has a unique stable identifier',()=>{assert.match(html,/id="identitySetupCard"/);assert.doesNotMatch(html,/id="identityBootstrapCard" id="identitySetupCard"/);const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(x=>x[1]);const duplicates=ids.filter((id,i)=>ids.indexOf(id)!==i);assert.deepEqual([...new Set(duplicates)].filter(id=>!['area','${name}'].includes(id)),[],'unexpected duplicate HTML ids: '+[...new Set(duplicates)].join(', '));});
+
+test('date columns sort by ISO date values rather than localized display labels',()=>{assert.match(html,/data-sort-value="\\$\{safe\(t\.date\)\}"/);assert.match(html,/cell\?\.dataset\.sortValue/);});
