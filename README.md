@@ -49,4 +49,4 @@ Les APK Release sont construites par GitHub Actions si les secrets de signature 
 
 ## Format de livraison retenu
 
-Les prochaines livraisons officielles contiennent exclusivement le fichier HTML standalone et l’APK Android Release avec minimum SDK API 29. Aucun APK API 23, Debug, PWA ou EXE n’est produit dans le paquet de livraison.
+Les livraisons officielles contiennent exclusivement le fichier HTML standalone et l’APK Android Release avec minimum SDK API 29. Aucun APK API 23, Debug, PWA ou EXE n’est produit dans le paquet de livraison.
