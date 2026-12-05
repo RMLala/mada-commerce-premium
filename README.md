@@ -4,7 +4,7 @@
 
 ## Fonctionnalités
 - Catalogue produits/services, ventes multi-lignes, stock, achats, trésorerie, contacts, statistiques et partage social manuel.
-- Fonctionnement local hors ligne, sauvegarde JSON chiffrable, import/export CSV compatible Excel et modèles vierges pour produits, opérations et contacts.
+- Fonctionnement local hors ligne, sauvegarde JSON chiffrable, import/export CSV UTF-8 compatible Excel et modèles vierges pour produits, opérations et contacts ; les imports sont additifs, contrôlent les colonnes, ignorent les doublons et signalent les erreurs.
 - Tri par colonne, recherche insensible aux accents et filtres combinables sur les opérations et le stock.
 - Comptes individuels facultatifs, rôles contrôlés côté Worker et affectations multi-boutiques facultatives.
 - Stockage local et snapshots Cloud séparés par boutique.
