@@ -353,8 +353,8 @@
  const status=await workerRequest('/v1/status',{method:'POST',body:{productId:APPFORGE_PRODUCT_ID,token:cloudProof,installationId:cloudInstall}});
  if(status.active!==true){cloudToken='';cloudView('error','Le Worker n’a pas confirmé cette licence. Les données locales restent intactes.');return}
  $('#cloudLicense').textContent=status.expiresAt?'Active · expire le '+new Date(status.expiresAt).toLocaleDateString('fr-FR'):'Active · expiration non communiquée par le Worker';
- let identityState=null;
- try{identityState=await workerRequest('/v1/identity/status',{method:'POST',body:{productId:APPFORGE_PRODUCT_ID,licenseToken:cloudProof,installationId:cloudInstall}})}catch(e){if(e.status!==404)throw e}
+ let identityState=null,identityApiAvailable=true;
+ try{identityState=await workerRequest('/v1/identity/status',{method:'POST',body:{productId:APPFORGE_PRODUCT_ID,licenseToken:cloudProof,installationId:cloudInstall}})}catch(e){if(e.status===404)identityApiAvailable=false;else throw e}
  let identitySessionForCloud='';
  if(identityState?.configured&&(identityState.tenant?.multiUserEnabled||identityState.tenant?.multiStoreEnabled)){
   identityTenant=identityState.tenant;identitySessionToken=await cloudRead('identitySessionToken');
@@ -370,7 +370,7 @@
   $('#identitySetupCard').hidden=true;
  }else{
   identityTenant=identityState?.tenant||null;
-  if(identityState?.configured)$('#identitySetupCard').hidden=true;else $('#identitySetupCard').hidden=false;
+  $('#identitySetupCard').hidden=!identityApiAvailable||!!identityState?.configured;
   $('#identityTeamCard').hidden=true;identitySessionToken='';activeStoreId='';
  }
  const issued=await workerRequest('/v1/cloud/token',{method:'POST',body:{productId:APPFORGE_PRODUCT_ID,licenseToken:cloudProof,installationId:cloudInstall,...(identitySessionForCloud?{identitySessionToken:identitySessionForCloud}:{})}});
