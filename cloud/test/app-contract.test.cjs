@@ -43,3 +43,5 @@ test('owner setup card has a unique stable identifier',()=>{assert.match(html,/i
 test('date columns sort by ISO date values rather than localized display labels',()=>{assert.ok(html.includes('data-sort-value="${safe(t.date)}'));assert.match(html,/cell\?\.dataset\.sortValue/);});
 
 test('premium brandmark gradient is not overridden by legacy pale background',()=>{const i=html.indexOf('.brandmark{');const css=html.slice(i,html.indexOf('}',i));assert.match(css,/linear-gradient\(145deg,#164b32,#082d1d\)/);assert.doesNotMatch(css,/background:#d7e6c8/);});
+
+test('premium brandmark SVG fits its 38px launcher container',()=>{assert.match(html,/svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"/);});
