@@ -57,7 +57,7 @@ jobs:
           fi
           echo "No PWA/EXE/Debug artifacts are part of this release workflow."
   android-release:
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/mada-commerce-premium-2.4.1-data-import-admin') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'work/mada-commerce-premium-2.4.1-data-import-admin')
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/mada-commerce-premium-2.4.1-corrections') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'work/mada-commerce-premium-2.4.1-corrections')
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
