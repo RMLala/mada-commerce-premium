@@ -1,6 +1,6 @@
 {
   "name": "mada-commerce-premium",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "private": true,
   "description": "Mada Commerce Premium — application commerciale locale pour Windows",
   "main": "electron/main.cjs",
