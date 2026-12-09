@@ -61,7 +61,6 @@ const { chromium } = require('playwright');
   const htmlPath = path.resolve(__dirname, '../../../gestion_commerce_standalone.html');
   try {
     await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('#cloudStatus');
     await page.waitForFunction(() => document.querySelector('#cloudStatus')?.textContent.includes('Activez votre licence AppForge'), { timeout: 15000 });
     await page.locator('[data-view="settings"]').first().click();
 
