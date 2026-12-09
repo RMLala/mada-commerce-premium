@@ -39,7 +39,7 @@ L'audit 2.4.1 a révélé un défaut Android important : le WebView n'implément
 
 ## Correctif Android 2.4.2
 
-- `WebChromeClient.onShowFileChooser` et retour `FileChooserParams.parseResult`.
+- `WebChromeClient.onShowFileChooser`, ouverture `ACTION_OPEN_DOCUMENT` et récupération du résultat via `onActivityResult`/`ClipData`.
 - URI `content://` accessibles après sélection explicite via le sélecteur Android.
 - Pont `AppSecureStore.saveFile` + `ACTION_CREATE_DOCUMENT` pour JSON, CSV et XLSX.
 - Téléchargement Blob classique conservé pour HTML standalone.
