@@ -22,7 +22,7 @@ Références : `docs/CAHIER-DES-CHARGES-V2.md` et `APPFORGE-STANDARD-V3.md`.
 - File locale avant chargement de la preuve et envoi automatique différé.
 - Persistance de l'heure de dernière synchronisation.
 - Thèmes et color-scheme navigateur.
-- Vérification des gestionnaires des commandes principales.
+- Vérification des gestionnaires des commandes principales et des 36 boutons statiques identifiés.
 - Syntaxe JavaScript et identité octet pour octet HTML standalone / asset Android.
 - Compilation Release API29 signée, versionName 2.4.3, versionCode incrémenté à 9, minSdk 29.
 
