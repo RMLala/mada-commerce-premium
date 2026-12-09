@@ -11,7 +11,7 @@ Références : `docs/CAHIER-DES-CHARGES-V2.md` et `APPFORGE-STANDARD-V3.md`.
 3. **Reprise de synchronisation** : le bouton manuel était désactivé sur toute erreur, y compris les erreurs réseau transitoires. Correctif : il reste réessayable après vérification de licence et lorsque l'appareil est en ligne.
 4. **Synchronisation automatique** : les écritures locales alimentaient la file sans déclencher d'envoi différé. Correctif : file mise à jour même avant chargement asynchrone de la preuve, puis synchronisation différée lorsque la preuve est disponible.
 5. **Jeton Cloud** : le jeton de six heures n'était pas renouvelé à partir de son expiration connue. Correctif : mémorisation de l'expiration et renouvellement avant les opérations.
-6. **Dernière synchronisation** : l'heure était seulement affichée, sans persistance. Correctif : persistance de `cloudLastSync`.
+6. **Dernière synchronisation** : l'heure était seulement affichée, sans persistance. Correctif : persistance de `cloudLastSync` et rechargement de l'heure au démarrage.
 7. **Thèmes** : plusieurs composants conservaient des couleurs fixes. Correctif : palette sombre/sable étendue aux cartes, champs, tableaux, formulaires, fenêtres et navigation.
 8. **Conflits de révision Cloud** : après quatre refus 409 successifs, l'ancienne logique pouvait traiter la lecture distante comme une réussite et vider la file locale. Correctif : l'application conserve désormais la file et signale un conflit persistant tant qu'une écriture n'a pas été confirmée.
 
