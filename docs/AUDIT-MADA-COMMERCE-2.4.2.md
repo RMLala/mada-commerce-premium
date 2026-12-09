@@ -77,7 +77,7 @@ HTML autonome + APK Release signé API29 uniquement. Aucun PWA, EXE, APK Debug o
 
 ## Contrôles de clôture
 
-- 42 tests Node sans échec attendus.
+- 43 tests Node sans échec attendus.
 - Syntaxe JavaScript embarquée.
 - Identité octet pour octet HTML standalone / asset Android.
 - Compilation Gradle Release API29.
