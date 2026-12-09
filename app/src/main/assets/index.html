@@ -428,7 +428,7 @@
           catch(e){if(e.status===409&&attempt<3)continue;throw e}
         }else break;
       }
-      if(!remote?.snapshot&&!writeResult)throw new Error('Le Worker n’a pas confirmé la sauvegarde.');
+      if((queue.length>0&&!writeResult)||(!remote?.snapshot&&!writeResult))throw new Error('Conflit Cloud persistant : les modifications locales sont conservées dans la file et peuvent être renvoyées.');
       const finalRevision=Number(writeResult?.revision??remote?.revision)||0,finalSnapshot=writeResult?merged:remote.snapshot;
       cloudRevision=finalRevision;await cloudWrite('cloudRevision',finalRevision);
       await cloudWrite('cloudShadow',{...finalSnapshot,revision:finalRevision});
