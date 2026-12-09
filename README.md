@@ -1,6 +1,6 @@
 # Mada Commerce Premium
 
-**Version 2.4.2** — Application de gestion commerciale pour vendeurs Facebook, configurable en produits physiques, services ou catalogue mixte.
+**Version 2.4.3** — Application de gestion commerciale pour vendeurs Facebook, configurable en produits physiques, services ou catalogue mixte.
 
 ## Fonctionnalités
 - Catalogue produits/services, ventes multi-lignes, stock, achats, trésorerie, contacts, statistiques et partage social manuel.
@@ -34,7 +34,7 @@ Les mots de passe utilisateurs sont dérivés avec PBKDF2-HMAC-SHA256 et un sel 
 ## Réseaux sociaux
 Partage manuel uniquement depuis chaque fiche via le menu natif Android/navigateur ou la copie du texte. Aucun compte social n’est connecté et aucune API Meta, publication automatique, lecture Messenger ou collecte de données sociales n’est utilisée.
 
-## Livraison 2.4.2
+## Livraison 2.4.3
 - HTML autonome.
 - APK Android Release signé, minimum SDK API 29 uniquement.
 - Archive ZIP de livraison et SHA-256.
@@ -53,3 +53,10 @@ L’APK Release API 29 est construite par GitHub Actions si les secrets de signa
 ## Format de livraison retenu
 
 Les livraisons officielles contiennent exclusivement le fichier HTML standalone et l’APK Android Release avec minimum SDK API 29. Aucun APK API 23, Debug, PWA ou EXE n’est produit dans le paquet de livraison.
+
+
+## Correctifs fonctionnels 2.4.3
+- Essai 72 h : le client ne bloque plus la vérification Cloud sur les routes d'identité réservées aux licences payantes.
+- Synchronisation : file locale conservée avant chargement de la preuve, envoi automatique différé après écriture, renouvellement du jeton avant expiration, bouton de reprise disponible après erreur et date de dernière synchronisation persistée.
+- Apparence : thèmes sombre et sable homogénéisés sur cartes, champs, tableaux, fenêtres et navigation ; color-scheme navigateur actualisé.
+- Les fonctions d'identité restent conditionnées au déploiement réel du Worker et de ses migrations D1.
