@@ -36,12 +36,12 @@ Partage manuel uniquement depuis chaque fiche via le menu natif Android/navigate
 
 ## Livraison 2.4.1
 - HTML autonome.
-- APK Android Release signé API 23.
-- APK Android Release signé API 29.
+- APK Android Release signé, minimum SDK API 29 uniquement.
 - Archive ZIP de livraison et SHA-256.
-- Aucun APK Debug, PWA ni EXE Windows dans le paquet client.
+- Archive source du dépôt, sans secrets ni fichiers de build.
+- Aucun APK API 23, APK Debug, PWA ni EXE Windows dans le paquet client.
 
-Les APK Release sont construites par GitHub Actions si les secrets de signature sont présents. Les vérifications portent sur les tests applicatifs, la syntaxe JavaScript, l’identité de l’HTML et de l’asset Android, les signatures APK, versionName et minSdk.
+L’APK Release API 29 est construite par GitHub Actions si les secrets de signature sont présents. Les vérifications portent sur les tests applicatifs, la syntaxe JavaScript, l’identité de l’HTML et de l’asset Android, la signature APK, versionName et minSdk. Le cahier V2 initial mentionne API 23 et API 29 ; le format de livraison retenu pour cette version suit la consigne plus récente : API 29 uniquement.
 
 ## Limites et sécurité
 - Le PIN et la biométrie sont locaux à l’appareil ; ils ne constituent pas une authentification serveur.
