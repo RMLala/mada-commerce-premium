@@ -54,3 +54,5 @@ test('table sorting is keyboard accessible and preserves remembered sort state',
 
 test('Android file import uses the system document picker and content URIs',()=>{const j=fs.readFileSync(path.join(root,'app/src/main/java/mg/rmlala/gestioncommerce/MainActivity.java'),'utf8');assert.match(j,/onShowFileChooser/);assert.match(j,/onActivityResult/);assert.match(j,/ACTION_OPEN_DOCUMENT/);assert.match(j,/EXTRA_ALLOW_MULTIPLE/);assert.match(j,/setAllowContentAccess\(true\)/)});
 test('Android exports use Storage Access Framework instead of unsupported WebView blob downloads',()=>{const j=fs.readFileSync(path.join(root,'app/src/main/java/mg/rmlala/gestioncommerce/MainActivity.java'),'utf8');assert.match(j,/ACTION_CREATE_DOCUMENT/);assert.match(j,/openOutputStream/);assert.match(j,/public boolean saveFile\(/);assert.match(j,/split\(";",2\)/);assert.match(html,/async function downloadBlob\(/);assert.match(html,/AppSecureStore\.saveFile/);assert.match(html,/window\.onNativeFileSaved/)});
+
+test('diagnostic reports the actual release version',()=>{assert.match(html,/version:'2\.4\.2'/);assert.doesNotMatch(html,/version:'2\.3\.0'/)});
