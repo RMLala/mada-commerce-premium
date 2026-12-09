@@ -43,6 +43,22 @@ jobs:
           print(f"HTML/asset identical; {len(targets)} navigation targets; {len(scripts)} inline script(s).")
           PY
           for f in /tmp/mada-inline-*.js; do node --check "$f"; done
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install isolated browser-test dependency
+        working-directory: cloud/test/browser
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Install headless Chromium
+        working-directory: cloud/test/browser
+        run: npx playwright install --with-deps chromium
+      - name: Exercise themes, trial, Cloud retry, autosync and primary buttons
+        working-directory: cloud/test/browser
+        run: node smoke.cjs
   static-audit:
     runs-on: ubuntu-latest
     steps:
@@ -100,8 +116,8 @@ jobs:
           path: app/build/outputs/apk/api29/release/*.apk
           if-no-files-found: error
   delivery:
-    needs: [tests, static-audit, android-release]
-    if: always() && needs.tests.result == 'success' && needs.static-audit.result == 'success' && needs.android-release.result == 'success'
+    needs: [tests, static-audit, android-release, browser-smoke]
+    if: always() && needs.tests.result == 'success' && needs.static-audit.result == 'success' && needs.android-release.result == 'success' && needs.browser-smoke.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

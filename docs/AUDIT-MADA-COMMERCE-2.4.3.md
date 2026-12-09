@@ -24,6 +24,7 @@ Références : `docs/CAHIER-DES-CHARGES-V2.md` et `APPFORGE-STANDARD-V3.md`.
 - Thèmes et color-scheme navigateur.
 - Vérification des gestionnaires des commandes principales et des 36 boutons statiques identifiés.
 - Syntaxe JavaScript et identité octet pour octet HTML standalone / asset Android.
+- Smoke test Chromium headless : changement des thèmes, essai 72 h, absence d'appel identité payante, reprise après erreur, synchronisation automatique après sauvegarde, formulaire de contact et absence d'exception JavaScript.
 - Compilation Release API29 signée, versionName 2.4.3, versionCode incrémenté à 9, minSdk 29.
 
 ## Limites
