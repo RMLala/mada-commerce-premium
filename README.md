@@ -1,10 +1,10 @@
 # Mada Commerce Premium
 
-**Version 2.4.1** — Application de gestion commerciale pour vendeurs Facebook, configurable en produits physiques, services ou catalogue mixte.
+**Version 2.4.2** — Application de gestion commerciale pour vendeurs Facebook, configurable en produits physiques, services ou catalogue mixte.
 
 ## Fonctionnalités
 - Catalogue produits/services, ventes multi-lignes, stock, achats, trésorerie, contacts, statistiques et partage social manuel.
-- Fonctionnement local hors ligne, sauvegarde JSON chiffrable, import/export CSV UTF-8 compatible Excel et modèles vierges pour produits, opérations et contacts ; les imports sont additifs, contrôlent les colonnes, ignorent les doublons et signalent les erreurs.
+- Fonctionnement local hors ligne, sauvegarde JSON chiffrable, import/export CSV UTF-8 et XLSX natif ; les imports sont additifs, contrôlent les colonnes, ignorent les doublons et signalent les erreurs. Sur Android, import via le sélecteur de fichiers système et export via « Enregistrer sous » (Storage Access Framework).
 - Tri par colonne, recherche insensible aux accents et filtres combinables sur les opérations et le stock.
 - Comptes individuels facultatifs, rôles contrôlés côté Worker et affectations multi-boutiques facultatives.
 - Stockage local et snapshots Cloud séparés par boutique.
@@ -34,7 +34,7 @@ Les mots de passe utilisateurs sont dérivés avec PBKDF2-HMAC-SHA256 et un sel 
 ## Réseaux sociaux
 Partage manuel uniquement depuis chaque fiche via le menu natif Android/navigateur ou la copie du texte. Aucun compte social n’est connecté et aucune API Meta, publication automatique, lecture Messenger ou collecte de données sociales n’est utilisée.
 
-## Livraison 2.4.1
+## Livraison 2.4.2
 - HTML autonome.
 - APK Android Release signé, minimum SDK API 29 uniquement.
 - Archive ZIP de livraison et SHA-256.
