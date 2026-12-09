@@ -44,7 +44,7 @@ jobs:
           PY
           for f in /tmp/mada-inline-*.js; do node --check "$f"; done
   browser-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

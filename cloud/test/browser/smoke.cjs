@@ -62,6 +62,7 @@ const { chromium } = require('playwright');
   try {
     await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#cloudStatus');
+    await page.waitForFunction(() => document.querySelector('#cloudStatus')?.textContent.includes('Activez votre licence AppForge'), { timeout: 15000 });
     await page.locator('[data-view="settings"]').first().click();
 
     await page.locator('#themeSelect').selectOption('dark');
