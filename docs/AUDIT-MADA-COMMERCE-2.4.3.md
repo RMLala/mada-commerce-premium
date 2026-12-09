@@ -13,6 +13,7 @@ Références : `docs/CAHIER-DES-CHARGES-V2.md` et `APPFORGE-STANDARD-V3.md`.
 5. **Jeton Cloud** : le jeton de six heures n'était pas renouvelé à partir de son expiration connue. Correctif : mémorisation de l'expiration et renouvellement avant les opérations.
 6. **Dernière synchronisation** : l'heure était seulement affichée, sans persistance. Correctif : persistance de `cloudLastSync`.
 7. **Thèmes** : plusieurs composants conservaient des couleurs fixes. Correctif : palette sombre/sable étendue aux cartes, champs, tableaux, formulaires, fenêtres et navigation.
+8. **Conflits de révision Cloud** : après quatre refus 409 successifs, l'ancienne logique pouvait traiter la lecture distante comme une réussite et vider la file locale. Correctif : l'application conserve désormais la file et signale un conflit persistant tant qu'une écriture n'a pas été confirmée.
 
 ## Contrôles ajoutés
 
@@ -23,7 +24,7 @@ Références : `docs/CAHIER-DES-CHARGES-V2.md` et `APPFORGE-STANDARD-V3.md`.
 - Thèmes et color-scheme navigateur.
 - Vérification des gestionnaires des commandes principales.
 - Syntaxe JavaScript et identité octet pour octet HTML standalone / asset Android.
-- Compilation Release API29 signée, versionName 2.4.3, minSdk 29.
+- Compilation Release API29 signée, versionName 2.4.3, versionCode incrémenté à 9, minSdk 29.
 
 ## Limites
 

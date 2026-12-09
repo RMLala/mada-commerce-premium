@@ -67,3 +67,5 @@ test('primary license, sync, theme and navigation controls have active event han
 test('first Cloud baseline does not duplicate already queued entity changes',()=>{assert.match(html,/const queue=cloudQueue\(\),known=new Set\(queue\.map\(x=>x\.entityType\+'\\|'\+x\.entityId\)\)/);assert.match(html,/!known\.has\(entityType\+'\\|'\+String\(row\.id\)\)/)});
 
 test('repeated Cloud revision conflicts never clear the local outbox',()=>{assert.match(html,/if\(\(queue\.length>0&&!writeResult\)\|\|\(!remote\?\.snapshot&&!writeResult\)\)throw new Error\('Conflit Cloud persistant/);assert.ok(html.indexOf('if((queue.length>0&&!writeResult)')<html.indexOf('cloudQueueSave([])'))});
+
+test('Android 2.4.3 increments versionCode for an in-place update',()=>{const g=fs.readFileSync(path.join(root,'app/build.gradle.kts'),'utf8');const w=fs.readFileSync(path.join(root,'.github/workflows/mada-commerce-ci.yml'),'utf8');assert.match(g,/versionCode=providers\.gradleProperty\("releaseVersionCode"\)\.orNull\?\.toIntOrNull\(\)\?:9/);assert.match(w,/-PreleaseVersionCode=9/)});
