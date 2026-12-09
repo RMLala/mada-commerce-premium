@@ -137,3 +137,26 @@ jobs:
             package/README-LIVRAISON.txt
             package/SHA256SUMS.txt
           if-no-files-found: error
+
+
+  source-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create clean source archive
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -r dist/Mada-Commerce-Premium-2.4.1-Source.zip . \
+            -x ".git/*" "*/.git/*" "node_modules/*" "*/node_modules/*" \
+               ".gradle/*" "*/.gradle/*" "app/build/*" "*/build/*" \
+               "dist/*" "*/dist/*" "local.properties" "*/local.properties" \
+               "*.jks" "*.keystore" "*.p12" "*.pfx" ".env" ".env.*" "*/.env" "*/.env.*"
+          sha256sum dist/Mada-Commerce-Premium-2.4.1-Source.zip > dist/SHA256-SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mada-commerce-2.4.1-source
+          path: |
+            dist/Mada-Commerce-Premium-2.4.1-Source.zip
+            dist/SHA256-SOURCE.txt
+          if-no-files-found: error
