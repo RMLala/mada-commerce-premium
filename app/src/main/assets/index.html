@@ -419,10 +419,10 @@
       const query='/v1/cloud/snapshot?resource='+(activeStoreId?'store_'+activeStoreId:'default'),shadow=await cloudRead('cloudShadow');
       if(await cloudRead('cloudNeedsFullScan')){queueCloudDiff(shadow||{products:[],transactions:[],contacts:[],settings:{},cashOpening:0},cloudSnapshotLocal());await cloudWrite('cloudNeedsFullScan',false)}
       await queueCloudBaseline();
-      const queue=cloudQueue();let remote,merged,writeResult=null;
+      const queue=cloudQueue(),syncQueueIds=new Set(queue.map(op=>String(op.id)));let remote,merged,writeResult=null,mergeConflicts=[];
       for(let attempt=0;attempt<4;attempt++){
         remote=await workerRequest(query,{method:'GET',token:cloudToken});
-        const revision=Number(remote.revision)||0,composed=mergeCloudSnapshot(remote.snapshot,queue,shadow,revision);merged=composed.snapshot;
+        const revision=Number(remote.revision)||0,composed=mergeCloudSnapshot(remote.snapshot,queue,shadow,revision);merged=composed.snapshot;mergeConflicts=composed.conflicts;
         if(!remote.snapshot||queue.length){
           try{writeResult=await workerRequest(query,{method:'PUT',token:cloudToken,body:{expectedRevision:revision,snapshot:merged}});break}
           catch(e){if(e.status===409&&attempt<3)continue;throw e}
@@ -430,19 +430,28 @@
       }
       if((queue.length>0&&!writeResult)||(!remote?.snapshot&&!writeResult))throw new Error('Conflit Cloud persistant : les modifications locales sont conservées dans la file et peuvent être renvoyées.');
       const finalRevision=Number(writeResult?.revision??remote?.revision)||0,finalSnapshot=writeResult?merged:remote.snapshot;
-      cloudRevision=finalRevision;await cloudWrite('cloudRevision',finalRevision);
+      cloudRevision=finalRevision;
+      // Keep edits created while the network request was in flight. queueCloudDiff replaces
+      // an entity operation with a new ID, so IDs not present at sync start are unsent edits.
+      const latestQueue=cloudQueue(),pendingQueue=latestQueue.filter(op=>!syncQueueIds.has(String(op.id)));
+      const reconciled=mergeCloudSnapshot(finalSnapshot,pendingQueue,shadow,finalRevision),localSnapshot=reconciled.snapshot;
+      cloudQueueSave(pendingQueue);
+      if(pendingQueue.length)cloudSyncAgain=true;
+      // Apply the server snapshot plus concurrent local edits before any await, so no edit can
+      // be overwritten by a stale response after this point.
+      applyCloudSnapshot(localSnapshot);
+      await cloudWrite('cloudRevision',finalRevision);
       await cloudWrite('cloudShadow',{...finalSnapshot,revision:finalRevision});
-      const conflictArchive=Array.isArray(finalSnapshot._conflicts)?finalSnapshot._conflicts:[];
+      const conflictArchive=Array.isArray(localSnapshot._conflicts)?localSnapshot._conflicts:[];
       await cloudWrite('cloudConflicts',conflictArchive);
       $('#cloudConflictReview').hidden=!conflictArchive.length;
       $('#cloudConflictReview').textContent=conflictArchive.length?`Voir les versions en conflit (${conflictArchive.length})`:'Voir les versions en conflit';
-      cloudQueueSave([]);await cloudWrite('cloudInitialized',true);await cloudWrite('cloudBaselineQueued',false);
-      applyCloudSnapshot(finalSnapshot);
+      await cloudWrite('cloudInitialized',true);await cloudWrite('cloudBaselineQueued',false);
       const syncedAt=writeResult?.updatedAt||remote?.updatedAt||new Date().toISOString();
       await cloudWrite('cloudLastSync',syncedAt);
       $('#cloudLastSync').textContent=new Date(syncedAt).toLocaleString('fr-FR');syncAboutStatus();
-      const pending=mergeCloudSnapshot(remote?.snapshot,queue,shadow,Number(remote?.revision)||0).conflicts;
-      if(pending.length){await cloudWrite('cloudConflictCount',Number(await cloudRead('cloudConflictCount'))+pending.length);cloudView('ok',`Synchronisation confirmée. ${pending.length} conflit(s) détecté(s) ; la version distante est archivée et la version locale reste active.`)}
+      const pending=[...new Set([...mergeConflicts,...reconciled.conflicts])];
+      if(pending.length){await cloudWrite('cloudConflictCount',Number(await cloudRead('cloudConflictCount'))+pending.length);cloudView('ok',`Synchronisation confirmée. ${pending.length} conflit(s) détecté(s) ; la version distante est archivée et les modifications locales restent actives.`)}
       else cloudView('ok',writeResult?'Sauvegarde écrite et confirmée par le Worker.':'Données distantes lues et appliquées depuis le Worker.');
       notify(pending.length?'Synchronisation terminée avec conflits détectés.':'Synchronisation confirmée par le Worker.');
     }catch(e){cloudToken='';cloudTokenExpiresAt=0;cloudView('error',e.message||'Synchronisation échouée. Les données locales et la file restent intactes.')}
