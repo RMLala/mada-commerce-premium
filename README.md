@@ -56,11 +56,11 @@ Les livraisons officielles contiennent exclusivement le fichier HTML standalone 
 
 
 ## Correctifs fonctionnels 2.4.3
-- Essai 72 h : le client ne bloque plus la vérification Cloud sur les routes d'identité réservées aux licences payantes.
+- Essai 7 jours : le client ne bloque plus la vérification Cloud sur les routes d'identité réservées aux licences payantes.
 - Synchronisation : file locale conservée avant chargement de la preuve, envoi automatique différé après écriture, renouvellement du jeton avant expiration, bouton de reprise disponible après erreur et date de dernière synchronisation persistée.
 - Apparence : thèmes sombre et sable homogénéisés sur cartes, champs, tableaux, fenêtres et navigation ; color-scheme navigateur actualisé.
 - Les fonctions d'identité restent conditionnées au déploiement réel du Worker et de ses migrations D1.
 
 
 ## Recette navigateur 2.4.3
-La CI exécute désormais un smoke test Chromium headless sur le fichier HTML local : thèmes clair/sable/sombre, essai 72 h, contournement des routes d'identité payantes, reprise après erreur Cloud, synchronisation différée après enregistrement et ouverture/fermeture du formulaire de contact. Cette simulation Worker ne remplace pas la recette contre le Worker Cloudflare et D1 de production.
+La CI exécute désormais un smoke test Chromium headless sur le fichier HTML local : thèmes clair/sable/sombre, essai de 7 jours, contournement des routes d'identité payantes, reprise après erreur Cloud, synchronisation différée après enregistrement et ouverture/fermeture du formulaire de contact. Cette simulation Worker ne remplace pas la recette contre le Worker Cloudflare et D1 de production.
