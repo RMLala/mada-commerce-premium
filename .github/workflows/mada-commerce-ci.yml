@@ -73,7 +73,7 @@ jobs:
           fi
           echo "No PWA/EXE/Debug artifacts are part of this release workflow."
   android-release:
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/mada-commerce-premium-2.4.3-') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.head_ref, 'work/mada-commerce-premium-2.4.3-'))
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/mada-commerce-premium-2.4.3-') || startsWith(github.ref, 'refs/heads/fix/cloud-sync-') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'work/mada-commerce-premium-2.4.3-') || startsWith(github.head_ref, 'fix/cloud-sync-')))
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
