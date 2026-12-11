@@ -1,0 +1,39 @@
+{
+  "name": "mada-commerce-premium",
+  "version": "2.4.3",
+  "private": true,
+  "description": "Mada Commerce Premium — application commerciale locale pour Windows",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dist:windows": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "mg.rmlala.madacommerce",
+    "productName": "Mada Commerce Premium",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/main.cjs",
+      "gestion_commerce_standalone.html",
+      "package.json"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Mada-Commerce-Premium-${version}-Windows-Portable.${ext}"
+    }
+  }
+}
