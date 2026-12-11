@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
   const pageErrors = [];
   let identityCalls = 0;
   let failNextSnapshot = false;
+  let delayNextSnapshotGet = false;
   let snapshot = null;
   let revision = 0;
   let putCount = 0;
@@ -46,6 +47,10 @@ const { chromium } = require('playwright');
       return route.fulfill(json({ ok: true, enabled: true, token: 'mock-cloud-token', expiresAt: new Date(Date.now() + 5 * 3600000).toISOString() }));
     }
     if (url.pathname === '/v1/cloud/snapshot' && method === 'GET') {
+      if (delayNextSnapshotGet) {
+        delayNextSnapshotGet = false;
+        await new Promise(resolve => setTimeout(resolve, 900));
+      }
       if (failNextSnapshot) {
         failNextSnapshot = false;
         return route.fulfill(json({ error: 'Temporary network failure' }, 503));
@@ -90,12 +95,26 @@ const { chromium } = require('playwright');
     await page.waitForFunction(() => document.querySelector('#cloudBadge')?.textContent === 'Cloud vérifié', { timeout: 20000 });
     assert.equal(identityCalls, 0, 'retry on trial must still bypass paid-only identity status');
 
+    await page.waitForFunction(() => {
+      const key = Object.keys(localStorage).find(k => k.endsWith(':cloud-outbox'));
+      return document.querySelector('#cloudLastSync')?.textContent !== 'Jamais' &&
+        (!key || JSON.parse(localStorage.getItem(key) || '[]').length === 0);
+    }, null, { timeout: 20000 });
+
     const beforeAutoSync = putCount;
+    delayNextSnapshotGet = true;
+    await page.locator('#syncNow').click();
+    await page.waitForTimeout(120);
     await page.locator('#companyName').fill('Smoke Test Commerce');
     await page.locator('#saveCompany').click();
-    await page.waitForFunction(() => document.querySelector('#companyBrand')?.textContent === 'Smoke Test Commerce');
-    await page.waitForTimeout(1800);
-    assert.ok(putCount > beforeAutoSync, 'saving company settings should trigger deferred Cloud synchronization');
+    await page.waitForFunction(() => document.querySelector('#companyBrand')?.textContent === 'Smoke Test Commerce', { timeout: 10000 });
+    await page.waitForFunction(() => {
+      const key = Object.keys(localStorage).find(k => k.endsWith(':cloud-outbox'));
+      return document.querySelector('#companyBrand')?.textContent === 'Smoke Test Commerce' &&
+        (!key || JSON.parse(localStorage.getItem(key) || '[]').length === 0);
+    }, null, { timeout: 20000 });
+    assert.ok(putCount > beforeAutoSync, 'saving company settings during an in-flight sync should be uploaded on the follow-up sync');
+    assert.equal(snapshot?.settings?.company, 'Smoke Test Commerce', 'the concurrent company-name edit must reach the Cloud snapshot');
 
     await page.locator('[data-view="contacts"]').first().click();
     await page.locator('#newContact').click();
@@ -104,7 +123,7 @@ const { chromium } = require('playwright');
     assert.equal(await page.locator('#modalBackdrop').evaluate(el => el.classList.contains('show')), false, 'cancel button should close the form');
 
     assert.deepEqual(pageErrors, [], 'application must not throw browser runtime errors');
-    console.log(JSON.stringify({ ok: true, checks: ['themes', 'trial licence', 'paid-only identity bypass', 'Cloud retry', 'automatic sync after save', 'new contact modal', 'cancel modal', 'no runtime exceptions'], putCount, identityCalls }));
+    console.log(JSON.stringify({ ok: true, checks: ['themes', 'seven-day trial', 'paid-only identity bypass', 'Cloud retry', 'preserve concurrent local edit during sync', 'follow-up Cloud upload', 'new contact modal', 'cancel modal', 'no runtime exceptions'], putCount, identityCalls }));
   } finally {
     await browser.close();
   }
