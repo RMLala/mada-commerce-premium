@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
   let snapshot = null;
   let revision = 0;
   let putCount = 0;
+  let trialDurationHours = null;
   const cors = {
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
@@ -29,7 +30,10 @@ const { chromium } = require('playwright');
       return route.fulfill(json({ protocol: 'appforge-license-v1', publicKey: { kty: 'EC', crv: 'P-256', x: 'mock', y: 'mock' } }));
     }
     if (url.pathname === '/v1/trial') {
-      return route.fulfill(json({ ok: true, active: true, token: 'mock-trial-proof', startedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 168 * 3600000).toISOString() }));
+      const startedAt = new Date();
+      const expiresAt = new Date(startedAt.getTime() + 168 * 3600000);
+      trialDurationHours = (expiresAt.getTime() - startedAt.getTime()) / 3600000;
+      return route.fulfill(json({ ok: true, active: true, token: 'mock-trial-proof', startedAt: startedAt.toISOString(), expiresAt: expiresAt.toISOString() }));
     }
     if (url.pathname === '/v1/status') {
       return route.fulfill(json({ active: true, kind: 'trial', licenseType: 'trial', expiresAt: new Date(Date.now() + 168 * 3600000).toISOString() }));
@@ -74,6 +78,7 @@ const { chromium } = require('playwright');
     await page.locator('#startTrial').click();
     await page.waitForFunction(() => document.querySelector('#cloudBadge')?.textContent === 'Cloud vérifié', { timeout: 20000 });
     assert.equal(identityCalls, 0, 'trial flow must not call paid-only identity status');
+    assert.equal(trialDurationHours, 168, 'trial duration must be exactly seven days (168 hours)');
     assert.equal(await page.locator('#syncNow').isEnabled(), true, 'sync button should be enabled after verified trial');
 
     failNextSnapshot = true;
