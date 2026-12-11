@@ -1,4 +1,4 @@
-name: Mada Commerce Premium 2.4.3 — Release validation (trial 168h)
+name: Mada Commerce Premium 2.4.4 — Release validation (trial 168h)
 on:
   pull_request:
     branches: [main]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mada-commerce-2.4.3-${{ github.ref }}
+  group: mada-commerce-2.4.4-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   tests:
@@ -66,14 +66,14 @@ jobs:
       - name: Check release identity and prohibited deliverables
         run: |
           set -euo pipefail
-          grep -q 'versionName=providers.gradleProperty("appVersionName").orNull?:"2.4.3"' app/build.gradle.kts
+          grep -q 'versionName=providers.gradleProperty("appVersionName").orNull?:"2.4.4"' app/build.gradle.kts
           grep -q "APPFORGE_PRODUCT_ID='MADACOMMERCE'" gestion_commerce_standalone.html
           if grep -R -n -E 'ghp_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{25,}' --include='*.html' --include='*.js' --include='*.kt' --include='*.java' .; then
             echo "Possible secret detected"; exit 1
           fi
           echo "No PWA/EXE/Debug artifacts are part of this release workflow."
   android-release:
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/mada-commerce-premium-2.4.3-') || startsWith(github.ref, 'refs/heads/fix/cloud-sync-') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'work/mada-commerce-premium-2.4.3-') || startsWith(github.head_ref, 'fix/cloud-sync-')))
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/mada-commerce-premium-2.4.4-') || startsWith(github.ref, 'refs/heads/fix/cloud-sync-') || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (startsWith(github.head_ref, 'work/mada-commerce-premium-2.4.4-') || startsWith(github.head_ref, 'fix/cloud-sync-')))
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -96,7 +96,7 @@ jobs:
             if [ -z "${!key}" ]; then echo "::error::Missing release secret: $key"; exit 1; fi
           done
       - name: Build signed API 29 Release APK only
-        run: gradle --no-daemon :app:assembleApi29Release -PappVersionName=2.4.3 -PreleaseVersionCode=9
+        run: gradle --no-daemon :app:assembleApi29Release -PappVersionName=2.4.4 -PreleaseVersionCode=10
       - name: Verify signatures, version and minimum SDK
         run: |
           set -euo pipefail
@@ -108,11 +108,11 @@ jobs:
             "$BT/apksigner" verify --verbose "$apk"
             meta="$("$BT/aapt" dump badging "$apk")"
             echo "$meta" | grep -q "sdkVersion:'${min}'"
-            echo "$meta" | grep -q "versionName='2.4.3'"
+            echo "$meta" | grep -q "versionName='2.4.4'"
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: mada-commerce-2.4.3-release-api29
+          name: mada-commerce-2.4.4-release-api29
           path: app/build/outputs/apk/api29/release/*.apk
           if-no-files-found: error
   delivery:
@@ -123,33 +123,33 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: mada-commerce-2.4.3-release-api29
+          name: mada-commerce-2.4.4-release-api29
           path: package/api29
       - name: Assemble verified release-only delivery
         run: |
           set -euo pipefail
           mkdir -p dist package
-          cp gestion_commerce_standalone.html package/Mada-Commerce-Premium-2.4.3-Standalone.html
-          cp package/api29/app-api29-release.apk package/Mada-Commerce-Premium-2.4.3-Release-API29.apk
+          cp gestion_commerce_standalone.html package/Mada-Commerce-Premium-2.4.4-Standalone.html
+          cp package/api29/app-api29-release.apk package/Mada-Commerce-Premium-2.4.4-Release-API29.apk
           cat > package/README-LIVRAISON.txt <<EOF
-          Mada Commerce Premium 2.4.3
+          Mada Commerce Premium 2.4.4
           Branch: ${GITHUB_REF_NAME}
           Commit: ${GITHUB_SHA}
           Contents: standalone HTML and signed Android Release API29
-          APK versionName: 2.4.3
+          APK versionName: 2.4.4
           Minimum SDK: API29
           Excluded: API23, Debug, PWA, Windows EXE, signing keys, credentials and source secrets
           Note: multi-user Cloud endpoints require the AppForge Worker identity migrations to be applied and the Worker deployed before production use.
           EOF
-          (cd package && sha256sum Mada-Commerce-Premium-2.4.3-* README-LIVRAISON.txt > SHA256SUMS.txt)
-          zip -j dist/Mada-Commerce-Premium-2.4.3-Release-Delivery.zip package/Mada-Commerce-Premium-2.4.3-* package/README-LIVRAISON.txt package/SHA256SUMS.txt
+          (cd package && sha256sum Mada-Commerce-Premium-2.4.4-* README-LIVRAISON.txt > SHA256SUMS.txt)
+          zip -j dist/Mada-Commerce-Premium-2.4.4-Release-Delivery.zip package/Mada-Commerce-Premium-2.4.4-* package/README-LIVRAISON.txt package/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mada-commerce-2.4.3-release-delivery
+          name: mada-commerce-2.4.4-release-delivery
           path: |
-            dist/Mada-Commerce-Premium-2.4.3-Release-Delivery.zip
-            package/Mada-Commerce-Premium-2.4.3-Standalone.html
-            package/Mada-Commerce-Premium-2.4.3-Release-API29.apk
+            dist/Mada-Commerce-Premium-2.4.4-Release-Delivery.zip
+            package/Mada-Commerce-Premium-2.4.4-Standalone.html
+            package/Mada-Commerce-Premium-2.4.4-Release-API29.apk
             package/README-LIVRAISON.txt
             package/SHA256SUMS.txt
           if-no-files-found: error
@@ -163,16 +163,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          zip -r dist/Mada-Commerce-Premium-2.4.3-Source.zip . \
+          zip -r dist/Mada-Commerce-Premium-2.4.4-Source.zip . \
             -x ".git/*" "*/.git/*" "node_modules/*" "*/node_modules/*" \
                ".gradle/*" "*/.gradle/*" "app/build/*" "*/build/*" \
                "dist/*" "*/dist/*" "local.properties" "*/local.properties" \
                "*.jks" "*.keystore" "*.p12" "*.pfx" ".env" ".env.*" "*/.env" "*/.env.*"
-          sha256sum dist/Mada-Commerce-Premium-2.4.3-Source.zip > dist/SHA256-SOURCE.txt
+          sha256sum dist/Mada-Commerce-Premium-2.4.4-Source.zip > dist/SHA256-SOURCE.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: mada-commerce-2.4.3-source
+          name: mada-commerce-2.4.4-source
           path: |
-            dist/Mada-Commerce-Premium-2.4.3-Source.zip
+            dist/Mada-Commerce-Premium-2.4.4-Source.zip
             dist/SHA256-SOURCE.txt
           if-no-files-found: error
