@@ -68,7 +68,7 @@ test('first Cloud baseline does not duplicate already queued entity changes',()=
 
 test('repeated Cloud revision conflicts never clear the local outbox',()=>{assert.match(html,/if\(\(queue\.length>0&&!writeResult\)\|\|\(!remote\?\.snapshot&&!writeResult\)\)throw new Error\('Conflit Cloud persistant/);assert.ok(html.indexOf('if((queue.length>0&&!writeResult)')<html.indexOf('cloudQueueSave(pendingQueue)'));assert.ok(html.includes('syncQueueIds')&&html.includes('mergeCloudSnapshot(finalSnapshot,pendingQueue,shadow,finalRevision)'))});
 
-test('Android 2.4.4 increments versionCode for an in-place update',()=>{const g=fs.readFileSync(path.join(root,'app/build.gradle.kts'),'utf8');const w=fs.readFileSync(path.join(root,'.github/workflows/mada-commerce-ci.yml'),'utf8');assert.match(g,/versionCode=providers\.gradleProperty\("releaseVersionCode"\)\.orNull\?\.toIntOrNull\(\)\?:10/);assert.match(w,/-PreleaseVersionCode=10/)});
+test('Android 2.4.4 increments versionCode for an in-place update',()=>{const g=fs.readFileSync(path.join(root,'app/build.gradle.kts'),'utf8');const w=fs.readFileSync(path.join(root,'.github/workflows/mada-commerce-ci.yml'),'utf8');assert.match(g,/versionCode=providers\.gradleProperty\("releaseVersionCode"\)\.orNull\?\.toIntOrNull\(\)\?:10/);assert.match(w,/-PreleaseVersionCode=10/);assert.match(w,/versionCode='129'/)});
 
 test('last Cloud synchronization timestamp is restored on startup',()=>{assert.match(html,/const savedSyncAt=await cloudRead\('cloudLastSync'\);if\(savedSyncAt\)\$\('#cloudLastSync'\)\.textContent=new Date\(savedSyncAt\)\.toLocaleString\('fr-FR'\)/)});
 
