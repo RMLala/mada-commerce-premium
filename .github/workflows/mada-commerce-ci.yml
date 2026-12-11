@@ -109,6 +109,7 @@ jobs:
             meta="$("$BT/aapt" dump badging "$apk")"
             echo "$meta" | grep -q "sdkVersion:'${min}'"
             echo "$meta" | grep -q "versionName='2.4.4'"
+            echo "$meta" | grep -q "versionCode='129'"
           done
       - uses: actions/upload-artifact@v4
         with:
@@ -137,6 +138,7 @@ jobs:
           Commit: ${GITHUB_SHA}
           Contents: standalone HTML and signed Android Release API29
           APK versionName: 2.4.4
+          APK versionCode: 129
           Minimum SDK: API29
           Excluded: API23, Debug, PWA, Windows EXE, signing keys, credentials and source secrets
           Note: multi-user Cloud endpoints require the AppForge Worker identity migrations to be applied and the Worker deployed before production use.
