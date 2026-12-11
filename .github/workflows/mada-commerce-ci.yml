@@ -1,4 +1,4 @@
-name: Mada Commerce Premium 2.4.3 — Release validation
+name: Mada Commerce Premium 2.4.3 — Release validation (trial 168h)
 on:
   pull_request:
     branches: [main]
