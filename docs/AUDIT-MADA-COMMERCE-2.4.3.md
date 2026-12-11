@@ -6,7 +6,7 @@ Références : `docs/CAHIER-DES-CHARGES-V2.md` et `APPFORGE-STANDARD-V3.md`.
 
 ## Défauts confirmés dans la 2.4.2
 
-1. **Essai / Cloud** : le client appelait `/v1/identity/status` même avec une preuve d'essai. Le Worker réserve les routes d'identité aux licences payantes et renvoie 403 pour un essai ; le flux sortait avant la demande de jeton Cloud. Correctif : sauter cette route pour les essais 72 h et poursuivre vers `/v1/cloud/token`.
+1. **Essai / Cloud** : le client appelait `/v1/identity/status` même avec une preuve d'essai. Le Worker réserve les routes d'identité aux licences payantes et renvoie 403 pour un essai ; le flux sortait avant la demande de jeton Cloud. Correctif : sauter cette route pour les essais de 7 jours et poursuivre vers `/v1/cloud/token`.
 2. **Initialisation équipe** : le chemin sans espace configuré réécrasait le statut et désactivait systématiquement le bouton d'initialisation. Correctif : le bouton dépend désormais de la disponibilité de l'API d'identité et du type de licence.
 3. **Reprise de synchronisation** : le bouton manuel était désactivé sur toute erreur, y compris les erreurs réseau transitoires. Correctif : il reste réessayable après vérification de licence et lorsque l'appareil est en ligne.
 4. **Synchronisation automatique** : les écritures locales alimentaient la file sans déclencher d'envoi différé. Correctif : file mise à jour même avant chargement asynchrone de la preuve, puis synchronisation différée lorsque la preuve est disponible.
@@ -17,14 +17,14 @@ Références : `docs/CAHIER-DES-CHARGES-V2.md` et `APPFORGE-STANDARD-V3.md`.
 
 ## Contrôles ajoutés
 
-- Essai 72 h : contournement des routes d'identité payantes et accès au jeton Cloud.
+- Essai 7 jours : contournement des routes d'identité payantes et accès au jeton Cloud.
 - Bouton Synchroniser : disponibilité après erreur et renouvellement du jeton.
 - File locale avant chargement de la preuve et envoi automatique différé.
 - Persistance de l'heure de dernière synchronisation.
 - Thèmes et color-scheme navigateur.
 - Vérification des gestionnaires des commandes principales et des 36 boutons statiques identifiés.
 - Syntaxe JavaScript et identité octet pour octet HTML standalone / asset Android.
-- Smoke test Chromium headless : changement des thèmes, essai 72 h, absence d'appel identité payante, reprise après erreur, synchronisation automatique après sauvegarde, formulaire de contact et absence d'exception JavaScript.
+- Smoke test Chromium headless : changement des thèmes, essai de 7 jours, absence d'appel identité payante, reprise après erreur, synchronisation automatique après sauvegarde, formulaire de contact et absence d'exception JavaScript.
 - Compilation Release API29 signée, versionName 2.4.3, versionCode incrémenté à 9, minSdk 29.
 
 ## Limites
