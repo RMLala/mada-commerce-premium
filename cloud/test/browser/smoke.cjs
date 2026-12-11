@@ -29,10 +29,10 @@ const { chromium } = require('playwright');
       return route.fulfill(json({ protocol: 'appforge-license-v1', publicKey: { kty: 'EC', crv: 'P-256', x: 'mock', y: 'mock' } }));
     }
     if (url.pathname === '/v1/trial') {
-      return route.fulfill(json({ ok: true, active: true, token: 'mock-trial-proof', startedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 72 * 3600000).toISOString() }));
+      return route.fulfill(json({ ok: true, active: true, token: 'mock-trial-proof', startedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 168 * 3600000).toISOString() }));
     }
     if (url.pathname === '/v1/status') {
-      return route.fulfill(json({ active: true, kind: 'trial', licenseType: 'trial', expiresAt: new Date(Date.now() + 72 * 3600000).toISOString() }));
+      return route.fulfill(json({ active: true, kind: 'trial', licenseType: 'trial', expiresAt: new Date(Date.now() + 168 * 3600000).toISOString() }));
     }
     if (url.pathname === '/v1/identity/status') {
       identityCalls++;
