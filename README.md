@@ -58,6 +58,7 @@ Les livraisons officielles contiennent exclusivement le fichier HTML standalone 
 ## Correctifs fonctionnels 2.4.4
 - Essai 7 jours : le client ne bloque plus la vérification Cloud sur les routes d'identité réservées aux licences payantes.
 - Synchronisation : file locale conservée avant chargement de la preuve, envoi automatique différé après écriture, renouvellement du jeton avant expiration, bouton de reprise disponible après erreur et date de dernière synchronisation persistée.
+- Synchronisation concurrente : les modifications locales saisies pendant une requête Cloud en cours restent dans la file, sont réconciliées avec la réponse distante et renvoyées automatiquement ; la file n'est jamais vidée avant confirmation.
 - Apparence : thèmes sombre et sable homogénéisés sur cartes, champs, tableaux, fenêtres et navigation ; color-scheme navigateur actualisé.
 - Les fonctions d'identité restent conditionnées au déploiement réel du Worker et de ses migrations D1.
 
