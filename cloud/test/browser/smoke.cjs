@@ -99,7 +99,7 @@ const { chromium } = require('playwright');
       const key = Object.keys(localStorage).find(k => k.endsWith(':cloud-outbox'));
       return document.querySelector('#cloudLastSync')?.textContent !== 'Jamais' &&
         (!key || JSON.parse(localStorage.getItem(key) || '[]').length === 0);
-    }, { timeout: 20000 }, 'the previous retry must finish before the concurrent-edit test');
+    }, null, { timeout: 20000 });
 
     const beforeAutoSync = putCount;
     delayNextSnapshotGet = true;
@@ -112,7 +112,7 @@ const { chromium } = require('playwright');
       const key = Object.keys(localStorage).find(k => k.endsWith(':cloud-outbox'));
       return document.querySelector('#companyBrand')?.textContent === 'Smoke Test Commerce' &&
         (!key || JSON.parse(localStorage.getItem(key) || '[]').length === 0);
-    }, { timeout: 20000 }, 'a local edit made during Cloud sync must remain visible and leave no pending outbox operations');
+    }, null, { timeout: 20000 });
     assert.ok(putCount > beforeAutoSync, 'saving company settings during an in-flight sync should be uploaded on the follow-up sync');
     assert.equal(snapshot?.settings?.company, 'Smoke Test Commerce', 'the concurrent company-name edit must reach the Cloud snapshot');
 
