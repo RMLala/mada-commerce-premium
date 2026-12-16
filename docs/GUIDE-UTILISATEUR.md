@@ -73,3 +73,13 @@ Le propriétaire et l’administrateur peuvent sélectionner une boutique et con
 Les fichiers R2 partagés ne sont pas encore isolés par boutique et restent donc bloqués en mode multi-utilisateur/multi-boutique. Utilisez les sauvegardes JSON locales, avec chiffrement facultatif.
 
 **Prérequis de production :** migrations D1 0009_identity_multitenancy.sql et 0010_identity_login_throttle.sql appliquées, Worker déployé et tests de recette réussis. Tant que cette étape n’est pas réalisée, ne pas activer les options multi-utilisateurs ou multi-boutiques.
+
+## Commandes et livraisons (version 2.5.0)
+
+- Créez une fiche livreur dans **Commandes & livraisons**, avec son téléphone et son taux de commission.
+- Créez une commande en renseignant le client, son téléphone, l'adresse, le produit, la quantité, les frais de livraison facturés et tout acompte déjà encaissé à la boutique. Le stock est contrôlé puis décrémenté à la validation.
+- Affectez un livreur et faites évoluer le statut : à livrer, en livraison, livrée ou annulée. Une commande déjà encaissée ne peut pas être annulée sans régularisation.
+- À la remise, saisissez le montant collecté auprès du client, la commission, les pertes/écarts et le montant réellement remis à la boutique. Le solde restant à remettre est calculé automatiquement.
+- Les encaissements effectués par le livreur apurent la créance client, mais seul le montant effectivement remis augmente la caisse. Les commissions et pertes restent visibles dans les charges sans double déduction de trésorerie.
+- Le bilan commercial distingue les ventes de produits, les frais de livraison facturés, le coût des produits, la marge brute et les charges de la période.
+- Les commandes et livreurs sont conservés dans la sauvegarde complète et synchronisés dans les paramètres du snapshot Cloud de la boutique active. Ils ne sont pas partagés entre boutiques.
