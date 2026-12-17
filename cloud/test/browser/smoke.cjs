@@ -91,7 +91,7 @@ const { chromium } = require('playwright');
     failTrial = true;
     await page.locator('#startTrial').click();
     await page.waitForFunction(() => document.querySelector('#toast')?.textContent.includes('Application inconnue ou inactive.'));
-    assert.equal(await page.locator('#cloudStatus').textContent, 'Application inconnue ou inactive.', 'Worker rejection must be visible in Cloud status');
+    assert.equal(await page.locator('#cloudStatus').textContent(), 'Application inconnue ou inactive.', 'Worker rejection must be visible in Cloud status');
     await page.waitForFunction(() => !document.querySelector('#startTrial')?.disabled);
     assert.equal(await page.locator('#startTrial').isDisabled(), false, 'trial button must be re-enabled after a rejected request');
     failTrial = false;
