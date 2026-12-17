@@ -138,7 +138,7 @@ jobs:
           Commit: ${GITHUB_SHA}
           Contents: standalone HTML and signed Android Release API29
           APK versionName: 2.5.0
-          APK versionCode: 129
+          APK versionCode: 139
           Minimum SDK: API29
           Excluded: API23, Debug, PWA, Windows EXE, signing keys, credentials and source secrets
           Note: multi-user Cloud endpoints require the AppForge Worker identity migrations to be applied and the Worker deployed before production use.
