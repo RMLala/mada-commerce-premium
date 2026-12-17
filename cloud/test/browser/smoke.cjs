@@ -130,6 +130,7 @@ const { chromium } = require('playwright');
     await page.locator('[data-view="stock"]').first().click();
     await page.locator('[data-action="new-product"]').click();
     await page.locator('#formFields [name="name"]').fill('Produit commande test');
+    await page.locator('#formFields [name="type"]').selectOption({label:'Produit physique'});
     await page.locator('#formFields [name="cost"]').fill('1000');
     await page.locator('#formFields [name="price"]').fill('2000');
     await page.locator('#formFields [name="wholesalePrice"]').fill('1800');
