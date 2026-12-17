@@ -109,7 +109,7 @@ jobs:
             meta="$("$BT/aapt" dump badging "$apk")"
             echo "$meta" | grep -q "sdkVersion:'${min}'"
             echo "$meta" | grep -q "versionName='2.5.0'"
-            echo "$meta" | grep -q "versionCode='129'"
+            echo "$meta" | grep -q "versionCode='139'"
           done
       - uses: actions/upload-artifact@v4
         with:
