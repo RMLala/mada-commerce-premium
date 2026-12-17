@@ -14,6 +14,7 @@ const { chromium } = require('playwright');
   let revision = 0;
   let putCount = 0;
   let trialDurationHours = null;
+  let failTrial = false;
   const cors = {
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
@@ -31,6 +32,7 @@ const { chromium } = require('playwright');
       return route.fulfill(json({ protocol: 'appforge-license-v1', publicKey: { kty: 'EC', crv: 'P-256', x: 'mock', y: 'mock' } }));
     }
     if (url.pathname === '/v1/trial') {
+      if (failTrial) return route.fulfill(json({ error: 'Application inconnue ou inactive.' }, 404));
       const startedAt = new Date();
       const expiresAt = new Date(startedAt.getTime() + 168 * 3600000);
       trialDurationHours = (expiresAt.getTime() - startedAt.getTime()) / 3600000;
@@ -85,6 +87,15 @@ const { chromium } = require('playwright');
     assert.equal(identityCalls, 0, 'trial flow must not call paid-only identity status');
     assert.equal(trialDurationHours, 168, 'trial duration must be exactly seven days (168 hours)');
     assert.equal(await page.locator('#syncNow').isEnabled(), true, 'sync button should be enabled after verified trial');
+
+    failTrial = true;
+    await page.locator('#startTrial').click();
+    await page.waitForFunction(() => document.querySelector('#toast')?.textContent.includes('Application inconnue ou inactive.'));
+    assert.equal(await page.locator('#cloudStatus').textContent, 'Application inconnue ou inactive.', 'Worker rejection must be visible in Cloud status');
+    assert.equal(await page.locator('#startTrial').isDisabled(), false, 'trial button must be re-enabled after a rejected request');
+    failTrial = false;
+    await page.locator('#startTrial').click();
+    await page.waitForFunction(() => document.querySelector('#cloudBadge')?.textContent === 'Cloud vérifié', { timeout: 20000 });
 
     failNextSnapshot = true;
     await page.locator('#syncNow').click();
