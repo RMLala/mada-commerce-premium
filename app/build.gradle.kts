@@ -5,8 +5,8 @@ android {
  namespace="mg.rmlala.gestioncommerce"; compileSdk=35
  defaultConfig {
   applicationId="mg.rmlala.gestioncommerce"; minSdk=23; targetSdk=34
-  versionCode=providers.gradleProperty("releaseVersionCode").orNull?.toIntOrNull()?:10
-  versionName=providers.gradleProperty("appVersionName").orNull?:"2.4.4"
+  versionCode=providers.gradleProperty("releaseVersionCode").orNull?.toIntOrNull()?:11
+  versionName=providers.gradleProperty("appVersionName").orNull?:"2.5.0"
  }
  flavorDimensions+="compatibility"
  productFlavors {

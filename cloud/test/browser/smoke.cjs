@@ -14,6 +14,7 @@ const { chromium } = require('playwright');
   let revision = 0;
   let putCount = 0;
   let trialDurationHours = null;
+  let failTrial = false;
   const cors = {
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
@@ -31,6 +32,7 @@ const { chromium } = require('playwright');
       return route.fulfill(json({ protocol: 'appforge-license-v1', publicKey: { kty: 'EC', crv: 'P-256', x: 'mock', y: 'mock' } }));
     }
     if (url.pathname === '/v1/trial') {
+      if (failTrial) return route.fulfill(json({ error: 'Application inconnue ou inactive.' }, 404));
       const startedAt = new Date();
       const expiresAt = new Date(startedAt.getTime() + 168 * 3600000);
       trialDurationHours = (expiresAt.getTime() - startedAt.getTime()) / 3600000;
@@ -86,6 +88,16 @@ const { chromium } = require('playwright');
     assert.equal(trialDurationHours, 168, 'trial duration must be exactly seven days (168 hours)');
     assert.equal(await page.locator('#syncNow').isEnabled(), true, 'sync button should be enabled after verified trial');
 
+    failTrial = true;
+    await page.locator('#startTrial').click();
+    await page.waitForFunction(() => document.querySelector('#toast')?.textContent.includes('Application inconnue ou inactive.'));
+    assert.equal(await page.locator('#cloudStatus').textContent(), 'Application inconnue ou inactive.', 'Worker rejection must be visible in Cloud status');
+    await page.waitForFunction(() => !document.querySelector('#startTrial')?.disabled);
+    assert.equal(await page.locator('#startTrial').isDisabled(), false, 'trial button must be re-enabled after a rejected request');
+    failTrial = false;
+    await page.locator('#startTrial').click();
+    await page.waitForFunction(() => document.querySelector('#cloudBadge')?.textContent === 'Cloud vérifié', { timeout: 20000 });
+
     failNextSnapshot = true;
     await page.locator('#syncNow').click();
     await page.waitForFunction(() => document.querySelector('#cloudBadge')?.textContent === 'Action requise', { timeout: 15000 });
@@ -122,6 +134,44 @@ const { chromium } = require('playwright');
     await page.locator('#cancelModal').click();
     assert.equal(await page.locator('#modalBackdrop').evaluate(el => el.classList.contains('show')), false, 'cancel button should close the form');
 
+    await page.locator('[data-view="orders"]').first().click();
+    await page.locator('#newCourier').click();
+    await page.locator('#formFields [name="courierName"]').fill('Test Livreur');
+    await page.locator('#formFields [name="commissionRate"]').fill('5');
+    await page.locator('#entryForm button[type="submit"]').click();
+    await page.locator('[data-view="stock"]').first().click();
+    await page.locator('[data-action="new-product"]').click();
+    await page.locator('#formFields [name="name"]').fill('Produit commande test');
+    await page.locator('#formFields [name="type"]').selectOption({label:'Produit physique'});
+    await page.locator('#formFields [name="qty"]').fill('10');
+    await page.locator('#formFields [name="cost"]').fill('1000');
+    await page.locator('#formFields [name="price"]').fill('2000');
+    await page.locator('#formFields [name="wholesalePrice"]').fill('1800');
+    await page.locator('#entryForm button[type="submit"]').click();
+    await page.locator('[data-view="orders"]').first().click();
+    await page.locator('[data-action="new-order"]').click();
+    await page.locator('#formFields [name="customer"]').fill('Client Test');
+    await page.locator('#formFields [name="phone"]').fill('0341111111');
+    await page.locator('#formFields [name="address"]').fill('Antananarivo');
+    await page.locator('#entryForm button[type="submit"]').click();
+    assert.equal(await page.locator('#orderRows [data-order-assign]').count(),1,'new order is saved and exposes courier assignment');
+    await page.locator('[data-order-assign]').click();
+    await page.locator('#formFields [name="courier"]').selectOption({label:'Test Livreur'});
+    await page.locator('#entryForm button[type="submit"]').click();
+    await page.locator('[data-order-remit]').click();
+    await page.locator('#formFields [name="customerCollected"]').fill('2000');
+    await page.locator('#formFields [name="commission"]').fill('100');
+    await page.locator('#formFields [name="amountRemitted"]').fill('900');
+    await page.locator('#entryForm button[type="submit"]').click();
+    assert.equal(await page.locator('#courierDue').evaluate(el => el.textContent.replace(/\D/g,'')),'1000','partial remittance should leave a courier balance');
+    await page.locator('[data-order-remit]').click();
+    await page.locator('#formFields [name="customerCollected"]').fill('0');
+    await page.locator('#formFields [name="commission"]').fill('0');
+    await page.locator('#formFields [name="amountRemitted"]').fill('1000');
+    await page.locator('#entryForm button[type="submit"]').click();
+    assert.equal(await page.locator('#courierDue').evaluate(el => el.textContent.replace(/\D/g,'')),'0','a later remit-only entry should clear the balance');
+    assert.match(await page.locator('#expenseBreakdown').innerText(),/Commissions/);
+    assert.match(await page.locator('#commerceBalance').innerText(),/Résultat estimé après charges/);
     assert.deepEqual(pageErrors, [], 'application must not throw browser runtime errors');
     console.log(JSON.stringify({ ok: true, checks: ['themes', 'seven-day trial', 'paid-only identity bypass', 'Cloud retry', 'preserve concurrent local edit during sync', 'follow-up Cloud upload', 'new contact modal', 'cancel modal', 'no runtime exceptions'], putCount, identityCalls }));
   } finally {
